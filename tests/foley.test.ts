@@ -18,7 +18,7 @@ function desk() {
   const node = (more: object) => ({ connect() {}, disconnect() { loose++; }, ...more });
   const gains: { gain: { value: number } }[] = [];
   const ctx = {
-    currentTime: 0, sampleRate: 1000,
+    currentTime: 0, sampleRate: 1000, state: "running", resume: async () => {},
     createGain: () => { const made = node({ gain: param(1) }) as never; gains.push(made); return made; },
     createStereoPanner: () => node({ pan: param(0) }),
     createBuffer: (_: number, length: number) => ({ length, copyToChannel() {} }),
@@ -71,4 +71,16 @@ test("no more voices than allowed, and every node is let go when its sound ends"
   expect(loose()).toBe(FOLEY.clink.voices * 3);
   time(5000); foley.play("clink");
   expect(sources).toHaveLength(FOLEY.clink.voices + 1);
+});
+
+test("nothing piles up while the browser holds the sound back", async () => {
+  serve();
+  const { ctx, sources } = desk(), foley = createFoley(ctx, {} as AudioNode);
+  await foley.load();
+  Object.assign(ctx, { state: "suspended" });
+  foley.play("clink");
+  expect(sources).toHaveLength(0);
+  Object.assign(ctx, { state: "running" });
+  foley.play("clink");
+  expect(sources).toHaveLength(1);
 });

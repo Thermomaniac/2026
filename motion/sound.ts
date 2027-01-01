@@ -120,25 +120,26 @@ let gale = CALM;
 let ctx: AudioContext | null = null, storm: ReturnType<typeof createStorm> | null = null, foley: ReturnType<typeof createFoley> | null = null, on = false, sleep = 0;
 const keep = (value: "on" | "off") => { try { localStorage.setItem(KEY, value); } catch { /* Private windows do not remember. */ } };
 const rest = (seconds: number) => { clearTimeout(sleep); storm?.fade(0, seconds); sleep = window.setTimeout(() => void ctx?.suspend(), seconds * 1000 + 150); };
-const rouse = () => { clearTimeout(sleep); void ctx?.resume(); storm?.fade(1, 0.9); };
+const rouse = (seconds = 0.9) => { clearTimeout(sleep); storm?.fade(1, seconds); return ctx?.resume().catch(() => {}); };
 
 /** Has to run inside a click or a key press: browsers do not let a page make noise by itself. */
-function turn(to: boolean) {
+function turn(to: boolean, asked: boolean) {
   if (to === on) return;
   try { if (to) { ctx ??= new AudioContext({ latencyHint: "interactive" }); storm ??= createStorm(ctx); foley ??= createFoley(ctx, storm.input); } } catch (error) { console.warn("This browser cannot play sound.", error); return; }
   on = to;
   if (on) {
-    rouse();
+    // Fast, or the click that answers the button would be lost in the fade.
+    const ready = Promise.all([foley!.load(), rouse(asked ? 0.06 : 0.9)]);
     storm!.blow(gale);
-    // The button never answers with silence, also where no storm is in sight.
-    void foley!.load().then(() => sound.play("click"));
+    // The button never answers with silence, also where no storm is in sight. Sound that comes back by itself has nothing to answer.
+    if (asked) void ready.then(() => sound.play("click"));
   } else rest(0.35);
   for (const tell of watchers) tell();
 }
 
 export const sound = {
   get on() { return on; },
-  toggle() { turn(!on); keep(on ? "on" : "off"); },
+  toggle() { turn(!on, true); keep(on ? "on" : "off"); },
   watch(tell: () => void) { watchers.add(tell); return () => { watchers.delete(tell); }; },
   blow(next: Gale = CALM) { gale = next; if (on) storm!.blow(next); },
   smash(ink: number, x: number) { if (on && ink) storm!.smash(ink, x); },
@@ -147,7 +148,9 @@ export const sound = {
   hush(name: Foley) { foley?.hush(name); },
   /** Someone who had it on last time gets it back with their first click or key. Until then it is off, and the button says so. */
   recall(signal: AbortSignal) {
-    document.addEventListener("visibilitychange", () => { if (on) { if (document.hidden) rest(0.1); else rouse(); } }, { signal });
+    document.addEventListener("visibilitychange", () => { if (on) { if (document.hidden) rest(0.1); else void rouse(); } }, { signal });
+    // The stage can start again while the page was away, and then nobody else wakes the sound.
+    if (on && !document.hidden) void rouse();
     let last = null;
     try { last = localStorage.getItem(KEY); } catch { /* Nothing is remembered. */ }
     if (last !== "on") return;
@@ -158,7 +161,7 @@ export const sound = {
       if (key === "Escape" || key === "Tab") return;
       first.abort();
       // The button answers for itself.
-      if (!(event.target as Element | null)?.closest?.("[data-sound]")) turn(true);
+      if (!(event.target as Element | null)?.closest?.("[data-sound]")) turn(true, false);
     }, { signal: first.signal, capture: true });
   },
 };

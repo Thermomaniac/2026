@@ -57,7 +57,7 @@ export function Panel({ items }: { items: PanelItems }) {
           </div>
           <Scroll key={open.count}>
             {/* Each stroke scratches from the moment it is drawn. */}
-            <div className={s.body} onAnimationStart={(event) => { if ((event.target as Element).matches("mark")) sound.play("pencil"); }}>
+            <div className={s.body} onAnimationStart={(event) => { if (dialog.current?.open && (event.target as Element).matches("mark")) sound.play("pencil"); }}>
             <h2 id="sources-title">{open.item.title}</h2>
             {open.item.lines.map((line, i, all) => {
               // Strokes are drawn one after another down the page, so each needs its place among all of them.

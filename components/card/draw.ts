@@ -4,7 +4,7 @@ import { LEAN, STOPS, TONES } from "../../scene/shine.ts";
 import { canSpace, fitText, loud, type Measure } from "./text.ts";
 
 type Ctx = CanvasRenderingContext2D;
-export type Kit = { display: string; sans: string; storm: CanvasImageSource | null };
+export type Kit = { display: string; sans: string; storm: CanvasImageSource | null; /** Settles when everything has come, also what came too late for the first drawing. */ late?: Promise<void> };
 /** Where the card is between two choices. The finished card, which is what gets saved, is `still`. */
 export type Moment = {
   storm: number;
@@ -284,14 +284,16 @@ export function loadKit(displayOn: Element, sansOn: Element, stormUrl: string): 
   return (kit ??= (async () => {
     const display = getComputedStyle(displayOn).fontFamily, sans = getComputedStyle(sansOn).fontFamily;
     const picture = new Image();
-    let storm: Kit["storm"] = null;
+    const made: Kit = { display, sans, storm: null };
     picture.src = stormUrl;
     const all = Promise.allSettled([
-      picture.decode().then(() => { storm = picture; }),
+      picture.decode().then(() => { made.storm = picture; }),
       document.fonts.load(`900 100px ${real(display)}`), document.fonts.load(`700 40px ${real(sans)}`),
     ]).then(() => document.fonts.ready);
-    await Promise.race([all, new Promise((late) => setTimeout(late, PATIENCE))]);
-    return { display, sans, storm };
+    // What was measured in a stand-in font would be the wrong size in the real one.
+    made.late = all.then(() => { sizes.clear(); });
+    await Promise.race([made.late, new Promise((late) => setTimeout(late, PATIENCE))]);
+    return made;
   })());
 }
 

@@ -49,6 +49,7 @@ export function Maker() {
       const save = () => ring.current?.parentElement?.querySelector<HTMLElement>("[data-save]") ?? null;
       live.current = player({ frame: frame.current!, canvas: canvas.current!, shade: shade.current!, ring: ring.current!, button: save }, found, latest.current);
       setReady(true);
+      void found.late?.then(() => live.current?.refresh());
     });
     return () => { gone = true; live.current?.stop(); live.current = undefined; };
   }, []);

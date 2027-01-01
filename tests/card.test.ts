@@ -121,3 +121,15 @@ test("a font or picture that fails or never answers does not keep the card away"
   await vi.advanceTimersByTimeAsync(200);
   expect(kit).toMatchObject({ storm: null });
 });
+
+test("a storm picture that comes late is still on the card that gets saved", async () => {
+  vi.useFakeTimers();
+  let arrive = () => {};
+  const loading = kitWith(async () => [], () => new Promise<void>((done) => { arrive = done; }));
+  await vi.advanceTimersByTimeAsync(4100);
+  const kit = await loading;
+  expect(kit.storm).toBeNull();
+  arrive();
+  await kit.late;
+  expect(kit.storm).not.toBeNull();
+});

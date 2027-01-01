@@ -188,6 +188,8 @@ export function player({ frame, canvas, shade, ring, button }: Parts, kit: Kit, 
   document.addEventListener("visibilitychange", wake);
 
   return {
+    /** Draws once more, for when a font or the storm came late. A card in motion does so by itself. */
+    refresh() { if (!loop && !gone) paint(performance.now()); },
     show(to: Card, flip = false) {
       const from = next ?? card;
       if (calm() || !awake()) { card = to; next = undefined; settle(); paint(performance.now()); return; }

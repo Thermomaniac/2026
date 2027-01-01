@@ -48,6 +48,8 @@ export function createFoley(ctx: AudioContext, to: AudioNode) {
     async load() { await Promise.all(NAMES.flatMap((name) => Array.from({ length: FOLEY[name].clips }, (_, i) => fetchOne(name, `/foley/${name}-${i + 1}.m4a`)))); },
     play(name: Foley, x = 0) {
       const all = clips.get(name)!, now = voices.get(name)!, { level, voices: most } = FOLEY[name];
+      // A phone call or a tab in the background can hold the sound back. What starts then would all burst out later.
+      if (ctx.state !== "running") { void ctx.resume().catch(() => {}); return; }
       if (!all.length || now.size >= most || !gate(name, performance.now())) return;
       const others = all.filter((clip) => clip.buffer !== last.get(name)), from = others.length ? others : all, clip = from[Math.floor(Math.random() * from.length)]!;
       last.set(name, clip.buffer);
