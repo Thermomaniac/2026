@@ -13,6 +13,9 @@ export const WORDS = [
 /** Each one also finishes the sentence "My 2026 was a", for a card without a word. */
 export const STORMS = ["Calm breeze", "Fresh wind", "Big gust", "Wild storm", "Full tornado"];
 
+/** Where the site lives. It is printed on every card, so it has to work before a card is shared. */
+export const SITE = "2026-in-data.vercel.app";
+
 export const NAME_MAX = 24;
 export const WORD_MAX = 14;
 
@@ -52,4 +55,6 @@ export const CARD = {
   /** On the card itself. */
   inOneWord: "My 2026 in one word",
   wasA: "My 2026 was a",
+  /** Sent along with a shared card, after the line above, with the address behind it. */
+  yours: "Make yours:",
 };

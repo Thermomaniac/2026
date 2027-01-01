@@ -1,3 +1,4 @@
+import { SITE } from "../../content/card.ts";
 import { SIZE, type Card, type Color } from "./content.ts";
 import { drawCoin, faded, type Metal } from "./coin.ts";
 import { LEAN, STOPS, TONES } from "../../scene/shine.ts";
@@ -248,6 +249,8 @@ function ticket(ctx: Ctx, card: Card, kit: Kit, look: Look, box: Box) {
   ctx.save(); shadow(); ctx.fillStyle = look.paper; ctx.fill(paper, "evenodd"); ctx.restore();
 
   write(ctx, bold, card.caption, 40, left, 70, look.onPaper);
+  // Whoever sees the card can find the way to their own.
+  write(ctx, bold, SITE, 30, left + room - (sizeOf(ctx, bold, SITE).wide * 30) / 100, 70, look.onPaper);
 
   // Wide letters for a short word, narrower ones as it gets longer, so every word is as big as it can be.
   const text = loud(card.word), high = 156, options = (["expanded", "normal", "condensed", "extra-condensed"] as Width[]).map((width) => {

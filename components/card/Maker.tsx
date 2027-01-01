@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/button/Button";
 import { CARD } from "@/content/card";
-import { FIRST, surprise, toCard, type Choices } from "./content";
+import { FIRST, shareText, surprise, toCard, type Choices } from "./content";
 import { cardFile, loadKit } from "./draw";
 import { player } from "./player";
 import { Form } from "./Form";
@@ -19,12 +19,16 @@ function download(file: File) {
 }
 
 /** Hands the card to the system, or to the clipboard, or to the downloads. It says which one really happened, or nothing when the reader changed their mind. */
-async function send(make: () => Promise<File>): Promise<Done | null> {
+async function send(make: () => Promise<File>, text: string): Promise<Done | null> {
   let canShare = false;
   try { canShare = !!navigator.canShare?.({ files: [new File(["x"], "card.png", { type: "image/png" })] }); } catch { /* Some browsers throw instead of saying no. */ }
   if (canShare) {
-    try { await navigator.share({ files: [await make()] }); return "shared"; }
-    catch (error) { if ((error as Error).name === "AbortError") return null; }
+    const files = [await make()];
+    // A phone that refuses the image with words gets the image alone.
+    for (const data of [{ files, text }, { files }]) {
+      try { await navigator.share(data); return "shared"; }
+      catch (error) { if ((error as Error).name === "AbortError") return null; }
+    }
   }
   // Safari only lets a page copy when the unfinished image is handed over during the click.
   try { await navigator.clipboard.write([new ClipboardItem({ "image/png": make() })]); return "copied"; } catch { /* Next: the link. */ }
@@ -69,7 +73,7 @@ export function Maker() {
   const make = async () => cardFile(latest.current, await kit(), `my-2026-${latest.current.shape}.png`);
   const finish = (by: "save" | "share", what: Done | null) => { setSaid(""); setDone(what && { by, what }); if (what && what !== "failed") live.current?.pop(); };
   const save = () => make().then((file) => { download(file); finish("save", "saved"); }, () => finish("save", "failed"));
-  const share = () => send(make).then((what) => finish("share", what), () => finish("share", "failed"));
+  const share = () => send(make, shareText(latest.current)).then((what) => finish("share", what), () => finish("share", "failed"));
 
   const words = (by: "save" | "share") => (done?.by === by ? CARD.done[done.what] : CARD[by]);
   const icon = (by: "save" | "share") => (done?.by === by && done.what !== "failed" ? "check" : by);

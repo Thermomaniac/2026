@@ -1,8 +1,8 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { COLORS, FIRST, SHAPES, SIZE, stormName, surprise, toCard } from "../components/card/content.ts";
+import { COLORS, FIRST, SHAPES, shareText, SIZE, stormName, surprise, toCard } from "../components/card/content.ts";
 import { dissolve } from "../components/card/draw.ts";
 import { canSpace, clip, fitText, graphemes, loud } from "../components/card/text.ts";
-import { CARD, NAME_MAX, STORMS, WORD_MAX, WORDS } from "../content/card.ts";
+import { CARD, NAME_MAX, SITE, STORMS, WORD_MAX, WORDS } from "../content/card.ts";
 
 /** Every character as wide as it is tall. */
 const square = (text: string) => graphemes(text).length * 100;
@@ -53,6 +53,11 @@ test("the card carries nothing about the world", () => {
 
 test("an empty card still says something", () => {
   expect(toCard({ ...FIRST, word: "  ", storm: 1 })).toMatchObject({ caption: CARD.wasA, word: STORMS[1], name: "" });
+});
+
+test("a shared card says where to make one, with or without a word", () => {
+  expect(shareText(toCard(FIRST))).toBe(`My 2026 in one word. Make yours: https://${SITE}`);
+  expect(shareText(toCard({ ...FIRST, word: "" }))).toBe(`My 2026 was a full tornado. Make yours: https://${SITE}`);
 });
 
 test("the storm follows the slider without steps and is named by the nearest strength", () => {

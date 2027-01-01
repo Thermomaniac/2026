@@ -1,4 +1,4 @@
-import { CARD, NAME_MAX, STORMS, WORD_MAX, WORDS } from "../../content/card.ts";
+import { CARD, NAME_MAX, SITE, STORMS, WORD_MAX, WORDS } from "../../content/card.ts";
 import { clip } from "./text.ts";
 
 export type Color = "pale" | "pink" | "dark";
@@ -24,6 +24,9 @@ export function toCard(choices: Choices): Card {
   const said = [`A ${CARD.colors[choices.color].toLowerCase()} 2026 card with a ${stormName(storm).toLowerCase()}.`, `${caption}: ${word}.`, name && `Signed ${name}.`];
   return { caption, word, name, storm, color: choices.color, shape: choices.shape, alt: said.filter(Boolean).join(" ") };
 }
+
+/** The message that goes with a shared card. Some apps drop it, which is why the address is on the card as well. */
+export const shareText = ({ caption, word }: Card) => `${caption === CARD.wasA ? `${caption} ${word.toLowerCase()}` : caption}. ${CARD.yours} https://${SITE}`;
 
 /** A new card that keeps the reader's name and shape. The word and the color always change. */
 export function surprise(now: Choices, random: () => number = Math.random): Choices {

@@ -2,7 +2,7 @@
 
 An interactive, motion-led story about 2026, with a look at 2027. It has three parts: 2026 in data, 2027 forecasts, and a card maker. The build spec is in [docs/v1.md](docs/v1.md).
 
-**Live:** https://2026-sigma-flame.vercel.app
+**Live:** https://2026-in-data.vercel.app
 
 **Status:** ready to publish. The owner approved every number and sentence on 31 December 2026. Checks are in [docs/gate-v1.md](docs/gate-v1.md).
 
