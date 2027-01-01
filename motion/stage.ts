@@ -1,9 +1,10 @@
 import type { StageData } from "@/lib/stage-data";
-import { camera, darkAt, END, GLOW, gust, landedAt, look, PIE, PIECE, pieces as buildPieces, pinkAt, poseAt, SCENES, SCREENS, START, surfaceAt, type Chart, type Kind, type Meaning, type Pose, type Scene, type Track } from "@/scene/journey";
+import { camera, darkAt, END, GLOW, gust, landedAt, look, moveEntered, PIE, PIECE, pieces as buildPieces, pinkAt, poseAt, SCENES, SCREENS, START, surfaceAt, type Chart, type Kind, type Meaning, type Pose, type Scene, type Track } from "@/scene/journey";
 import { createRenderer, QUALITY } from "@/scene/renderer";
 import type { Vortex } from "@/scene/vortex";
 import { createFlags } from "./flags";
-import { sound } from "./sound";
+import { listenForPresses } from "./press";
+import { sound, stormForce } from "./sound";
 import { createRip } from "./rip";
 import { createYear } from "./year";
 
@@ -120,6 +121,7 @@ export function startStage(canvas: HTMLCanvasElement, vortex: Vortex, data: Stag
     const was = now;
     now += (goal - now) * ease(8);
     if (Math.abs(goal - now) < 0.0004) now = goal;
+    if (!cut && !hidden && moveEntered(was, now) >= 0) sound.play("cascade");
     pace += ((now - was) / Math.max(dt, 0.004) - pace) * ease(6);
     // The opening waits a moment for the sculpted funnel, so the storm never changes shape in front of the reader.
     // While the page's opening covers it, it stays where it is and starts as the year comes down.
@@ -221,7 +223,7 @@ export function startStage(canvas: HTMLCanvasElement, vortex: Vortex, data: Stag
     const breeze = Math.max(pose.storm * 0.9, wind * 0.8) * wound;
     const digits = year?.wear(dt * (1 + rush * 0.5), now, intro === 1, pose, view, clock, tip) ?? null;
     const at = (place(pose, view, 0, 1.9, 0)[0] / width) * 2 - 1;
-    sound.blow({ force: live * wound, rush: clamp(rush + (year?.held ? 0.35 : 0)), x: at, turn: clock });
+    sound.blow({ force: stormForce(pose.storm, wound), rush: clamp(rush + (year?.held ? 0.35 : 0)), x: at, turn: clock });
     sound.smash(year?.broke ?? 0, at);
     const row = flags?.move(dt, now, pace, pose, view, width, height, pointer, (name) => place(pose, view, ...cast.anchor(name, now, clock, pose)));
     renderer!.draw({
@@ -306,6 +308,9 @@ export function startStage(canvas: HTMLCanvasElement, vortex: Vortex, data: Stag
     if ((event.target as Element).closest("a, button, input, label, dialog")) return;
     point(event);
     waveAt = performance.now(); waveX = event.clientX; waveY = event.clientY;
+    // Only what bounces can ring: the slices of the pie lie still, and in the storm nothing does.
+    const kind = cast.standing(now)?.kind;
+    if (kind && kind !== "reason" && poseAt(track, now).storm < 0.3) sound.play("clink", pointer.x);
   }, on);
 
   // On the cover a drag moves the storm, which is in year.ts. At the end of the page it adds spin. The slider turns it on the cover.
@@ -361,6 +366,7 @@ export function startStage(canvas: HTMLCanvasElement, vortex: Vortex, data: Stag
   const rip = createRip(canvas), flags = createFlags(renderer, stop.signal, wake);
   const observer = new ResizeObserver(measure);
   sound.recall(stop.signal);
+  listenForPresses(stop.signal);
   observer.observe(canvas);
   observer.observe(sections[0]!.node);
   measure();

@@ -4,7 +4,7 @@ import { SCREEN_IDS, type ScreenId } from "../content/types";
 import type { Report } from "../lib/schema";
 import { stageData } from "../lib/stage-data";
 import {
-  camera, COLUMN_CHARTS, DASH, DEAR, END, heat, look, MAJORITY, MOVES, PER_BLOCK, PER_COIN, PER_MORE, PER_POINT, PIE, PIECE, pieces, poseAt,
+  camera, COLUMN_CHARTS, DASH, DEAR, END, heat, look, MAJORITY, moveEntered, MOVES, PER_BLOCK, PER_COIN, PER_MORE, PER_POINT, PIE, PIECE, pieces, poseAt,
   SCENES, SCREENS, SETTLED, landedAt, START, surfaceAt, TICKS, turns, unitOf, type Kind,
 } from "../scene/journey";
 import { ORBIT, typescriptVortex } from "../scene/vortex";
@@ -304,4 +304,15 @@ describe("the story", () => {
   });
 
   it("gives every day a place in the wind", () => expect(orbits).toHaveLength(data.days.length * ORBIT));
+});
+
+it("a change of chart is noticed once, from either side", () => {
+  MOVES.forEach((move, i) => {
+    const middle = (move.start + move.end) / 2;
+    expect(moveEntered(move.start - 0.01, move.start + 0.01)).toBe(i);
+    expect(moveEntered(move.end + 0.01, move.end - 0.01)).toBe(i);
+    expect(moveEntered(middle, middle + 0.01)).toBe(-1);
+    expect(moveEntered(move.start + 0.01, move.start - 0.01)).toBe(-1);
+  });
+  expect(moveEntered(0, 0.1)).toBe(-1);
 });

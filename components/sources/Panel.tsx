@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/button/Button";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { sound } from "@/motion/sound";
 import type { ScreenId } from "@/content/types";
 import type { PanelItem, PanelItems } from "./items";
 import { Notes, Sources } from "./Lists";
@@ -43,7 +44,7 @@ export function Panel({ items }: { items: PanelItems }) {
       data-sources=""
       aria-labelledby="sources-title"
       // Safari does not focus a clicked link, so the browser cannot be trusted to give focus back.
-      onClose={() => opener.current?.focus({ preventScroll: true })}
+      onClose={() => { sound.hush("pencil"); opener.current?.focus({ preventScroll: true }); }}
       // Both ends of the press must be outside, or dragging to select text would close the panel.
       onPointerDown={(event) => { pressedOutside.current = event.target === dialog.current; }}
       onClick={(event) => { if (pressedOutside.current && event.target === dialog.current) dialog.current!.close(); }}
@@ -55,7 +56,8 @@ export function Panel({ items }: { items: PanelItems }) {
             <Button variant="ghost" size="sm" icon="close" onClick={() => dialog.current!.close()}>Close</Button>
           </div>
           <Scroll key={open.count}>
-            <div className={s.body}>
+            {/* Each stroke scratches from the moment it is drawn. */}
+            <div className={s.body} onAnimationStart={(event) => { if ((event.target as Element).matches("mark")) sound.play("pencil"); }}>
             <h2 id="sources-title">{open.item.title}</h2>
             {open.item.lines.map((line, i, all) => {
               // Strokes are drawn one after another down the page, so each needs its place among all of them.

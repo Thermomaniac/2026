@@ -155,7 +155,7 @@ export const CONTROLS = {
   reason: { label: "Reasons employers gave", unit: "job cuts" },
   year: { restore: "Restore 2026", move: "Move the storm across 2026", drag: "Drag" },
   spin: { label: "Spin the storm" },
-  sound: { label: "Storm sound", on: "Turn sound on", off: "Turn sound off" },
+  sound: { label: "Sound", on: "Turn sound on", off: "Turn sound off" },
 };
 
 export const LABELS = {

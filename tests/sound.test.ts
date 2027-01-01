@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { crack, wind } from "../motion/sound.ts";
+import { crack, stormForce, wind } from "../motion/sound.ts";
+import { camera, MOVES, poseAt } from "../scene/journey.ts";
 import { createWear, shatter, type Glyph } from "../scene/shred.ts";
 
 const RATE = 16000;
@@ -32,4 +33,13 @@ test("the storm tells how much broke, and is quiet when nothing does", () => {
   expect(heard).toBeCloseTo(pieces.filter((p) => p.digit === 3).reduce((sum, p) => sum + p.ink, 0), 3);
   wear.step(1 / 60, null); expect(wear.broke).toBe(0);
   wear.restore(); wear.step(1 / 60, null); expect(wear.broke).toBe(0);
+});
+
+test("the storm is heard only where the tornado stands", () => {
+  expect(stormForce(0, 1)).toBe(0); expect(stormForce(-0.1, 1)).toBe(0); expect(stormForce(0.8, 1)).toBe(0.8);
+  for (const wide of [true, false]) {
+    const track = camera(wide);
+    for (const move of MOVES.slice(1, -1)) for (const k of [0, 0.25, 0.5, 0.75, 1]) expect(stormForce(poseAt(track, move.start + (move.end - move.start) * k).storm, 1)).toBe(0);
+    expect(stormForce(poseAt(track, 0).storm, 1)).toBe(1);
+  }
 });

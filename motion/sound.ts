@@ -1,6 +1,9 @@
+import { createFoley, type Foley } from "./foley.ts";
+
 /**
- * The sound of the storm. Nothing is recorded or downloaded: wind is noise through filters that follow the real storm, and
- * every crack is made from small impacts and played when a piece of the year really lets go. Off until the reader asks.
+ * Everything that can be heard, and whether it may be. The storm is made live: wind is noise through filters that follow
+ * the real storm, and every crack is made from small impacts and played when a piece of the year really lets go. Coins,
+ * clicks and the pencil are recordings, see foley.ts. They share one limiter and one switch. Off until the reader asks.
  */
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -46,6 +49,9 @@ export function crack(rate: number, heavy: number, roll: Roll = Math.random): Fl
   return out;
 }
 
+/** How much storm there is to hear. Only the tornado counts, never the wind that carries one chart into the next. */
+export const stormForce = (storm: number, wound: number) => clamp(storm * wound);
+
 export type Gale = {
   /** How much storm there is, 0 to 1. */
   force: number;
@@ -80,6 +86,8 @@ function createStorm(ctx: AudioContext) {
   let broken = 0, next = 0;
 
   return {
+    /** Where every other sound goes in, so the limiter and the switch hold for it too. */
+    input: limit as AudioNode,
     fade(to: number, seconds: number) { out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setTargetAtTime(to * VOLUME, ctx.currentTime, seconds / 3); },
     blow({ force, rush, x, turn }: Gale) {
       const now = ctx.currentTime, set = (param: AudioParam, value: number, lag = 0.14) => param.setTargetAtTime(value, now, lag);
@@ -108,8 +116,8 @@ function createStorm(ctx: AudioContext) {
 
 const KEY = "sound", watchers = new Set<() => void>();
 const CALM: Gale = { force: 0, rush: 0, x: 0, turn: 0 };
-let gale = CALM, hello = 0;
-let ctx: AudioContext | null = null, storm: ReturnType<typeof createStorm> | null = null, on = false, sleep = 0;
+let gale = CALM;
+let ctx: AudioContext | null = null, storm: ReturnType<typeof createStorm> | null = null, foley: ReturnType<typeof createFoley> | null = null, on = false, sleep = 0;
 const keep = (value: "on" | "off") => { try { localStorage.setItem(KEY, value); } catch { /* Private windows do not remember. */ } };
 const rest = (seconds: number) => { clearTimeout(sleep); storm?.fade(0, seconds); sleep = window.setTimeout(() => void ctx?.suspend(), seconds * 1000 + 150); };
 const rouse = () => { clearTimeout(sleep); void ctx?.resume(); storm?.fade(1, 0.9); };
@@ -117,13 +125,13 @@ const rouse = () => { clearTimeout(sleep); void ctx?.resume(); storm?.fade(1, 0.
 /** Has to run inside a click or a key press: browsers do not let a page make noise by itself. */
 function turn(to: boolean) {
   if (to === on) return;
-  try { if (to) { ctx ??= new AudioContext({ latencyHint: "interactive" }); storm ??= createStorm(ctx); } } catch (error) { console.warn("This browser cannot play the storm.", error); return; }
+  try { if (to) { ctx ??= new AudioContext({ latencyHint: "interactive" }); storm ??= createStorm(ctx); foley ??= createFoley(ctx, storm.input); } } catch (error) { console.warn("This browser cannot play sound.", error); return; }
   on = to;
-  clearTimeout(hello); hello = 0;
   if (on) {
     rouse();
-    // Where no storm is in sight one gust passes, so the button never answers with silence.
-    if (gale.force < 0.05) { storm!.blow({ ...gale, force: 0.6, rush: 0.5 }); hello = window.setTimeout(() => { hello = 0; storm!.blow(gale); }, 900); } else storm!.blow(gale);
+    storm!.blow(gale);
+    // The button never answers with silence, also where no storm is in sight.
+    void foley!.load().then(() => sound.play("click"));
   } else rest(0.35);
   for (const tell of watchers) tell();
 }
@@ -132,8 +140,11 @@ export const sound = {
   get on() { return on; },
   toggle() { turn(!on); keep(on ? "on" : "off"); },
   watch(tell: () => void) { watchers.add(tell); return () => { watchers.delete(tell); }; },
-  blow(next: Gale = CALM) { gale = next; if (on && !(hello && next.force < 0.05)) storm!.blow(next); },
+  blow(next: Gale = CALM) { gale = next; if (on) storm!.blow(next); },
   smash(ink: number, x: number) { if (on && ink) storm!.smash(ink, x); },
+  /** A recorded sound, `x` from -1 at the left to 1 at the right. The plain page has no sound button, so it stays silent. */
+  play(name: Foley, x = 0) { if (on && !document.hidden && document.documentElement.dataset.stage === "on") foley!.play(name, x); },
+  hush(name: Foley) { foley?.hush(name); },
   /** Someone who had it on last time gets it back with their first click or key. Until then it is off, and the button says so. */
   recall(signal: AbortSignal) {
     document.addEventListener("visibilitychange", () => { if (on) { if (document.hidden) rest(0.1); else rouse(); } }, { signal });

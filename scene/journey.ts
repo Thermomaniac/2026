@@ -300,6 +300,9 @@ export const MOVES: Move[] = [
   change(MORE, CALM, closes("forecast-more") + 0.03, START.closing + 0.9, true, 0.6, 0.7),
 ];
 
+/** The change of chart that began between two moments, scrolling either way, or -1. */
+export const moveEntered = (was: number, now: number): number => MOVES.findIndex((m) => now > m.start && now < m.end && !(was > m.start && was < m.end));
+
 /** The loose wind that carries a change, 0 to 1. */
 export function gust(t: number): number {
   const move = MOVES.find((m) => t > m.start && t < m.end);
