@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { COLORS, FIRST, SHAPES, SIZE, stormName, surprise, toCard } from "../components/card/content.ts";
 import { dissolve } from "../components/card/draw.ts";
 import { canSpace, clip, fitText, graphemes, loud } from "../components/card/text.ts";
@@ -90,4 +90,34 @@ test("a coin that leaves the card is gone before its room ends, without a jump",
       before = now;
     }
   }
+});
+
+/** The loader as a phone runs it, with fonts that do what `load` says. */
+async function kitWith(load: (font: string) => Promise<unknown>, decode: () => Promise<void> = async () => {}) {
+  vi.resetModules();
+  vi.stubGlobal("getComputedStyle", (node: { family: string }) => ({ fontFamily: node.family }));
+  vi.stubGlobal("Image", class { src = ""; decode = decode; });
+  vi.stubGlobal("document", { fonts: { load, ready: Promise.resolve() } });
+  const { loadKit } = await import("../components/card/draw.ts");
+  const node = (family: string) => ({ family }) as unknown as Element;
+  return loadKit(node('"Anybody", "Anybody Fallback"'), node('"Instrument Sans", "Instrument Sans Fallback"'), "storm.webp");
+}
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+test("a phone without Arial still gets its card", async () => {
+  const asked: string[] = [];
+  const kit = await kitWith(async (font) => { asked.push(font); if (font.includes("Fallback")) throw new Error("A network error occurred."); return []; });
+  expect(asked).toEqual(['900 100px "Anybody"', '700 40px "Instrument Sans"']);
+  expect(kit.display).toBe('"Anybody", "Anybody Fallback"');
+  expect(kit.storm).not.toBeNull();
+});
+
+test("a font or picture that fails or never answers does not keep the card away", async () => {
+  vi.useFakeTimers();
+  let kit: unknown;
+  void kitWith((font) => (font.includes("Anybody") ? Promise.reject(new Error("no")) : new Promise(() => {})), () => new Promise(() => {})).then((k) => { kit = k; });
+  await vi.advanceTimersByTimeAsync(3900);
+  expect(kit).toBeUndefined();
+  await vi.advanceTimersByTimeAsync(200);
+  expect(kit).toMatchObject({ storm: null });
 });

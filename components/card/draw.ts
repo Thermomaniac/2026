@@ -275,17 +275,22 @@ export function drawBack(ctx: Ctx, card: Card, tall: number) {
 }
 
 let kit: Promise<Kit> | undefined;
-/** Fonts and the storm picture, once. next/font renames its families, so the real names are read off two elements. */
+/** How long the card waits for its fonts and its storm. After that it shows with what is there. */
+const PATIENCE = 4000;
+/** The real font of a list. Behind it next/font puts a stand-in made from Arial, which Android does not have, and asking for that one fails the whole list. */
+const real = (family: string) => family.split(",")[0]!.trim();
+/** Fonts and the storm picture, once. next/font renames its families, so the real names are read off two elements. It never fails: a card in the wrong font is better than none. */
 export function loadKit(displayOn: Element, sansOn: Element, stormUrl: string): Promise<Kit> {
   return (kit ??= (async () => {
     const display = getComputedStyle(displayOn).fontFamily, sans = getComputedStyle(sansOn).fontFamily;
     const picture = new Image();
+    let storm: Kit["storm"] = null;
     picture.src = stormUrl;
-    const [storm] = await Promise.all([
-      picture.decode().then(() => picture, () => null),
-      document.fonts.load(`900 100px ${display}`), document.fonts.load(`700 40px ${sans}`),
-    ]);
-    await document.fonts.ready;
+    const all = Promise.allSettled([
+      picture.decode().then(() => { storm = picture; }),
+      document.fonts.load(`900 100px ${real(display)}`), document.fonts.load(`700 40px ${real(sans)}`),
+    ]).then(() => document.fonts.ready);
+    await Promise.race([all, new Promise((late) => setTimeout(late, PATIENCE))]);
     return { display, sans, storm };
   })());
 }
