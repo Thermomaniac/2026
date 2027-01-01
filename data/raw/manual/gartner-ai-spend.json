@@ -1,0 +1,9 @@
+{
+  "source_id": "gartner-ai-spend",
+  "url": "https://www.gartner.com/en/newsroom/press-releases/2026-11-12-gartner-forecasts-artificial-intelligence-infrastructure-spending-to-represent-59-percent-of-total-global-artificial-intelligence-spending-in-2027",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "ai-spend", "geography": "World", "period": "2026", "value": 2.746, "status": "projected", "quote": "Total AI spending, 2026: 2,746 billion US dollars"},
+    {"series_id": "ai-spend", "geography": "World", "period": "2027", "value": 4.05, "status": "forecast", "quote": "Total AI spending, 2027: 4,050 billion US dollars"}
+  ]
+}

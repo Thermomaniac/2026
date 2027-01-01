@@ -1,0 +1,189 @@
+/*
+ * Nothing here is a box. The year, the chapters and one solid button float over the page on a veil in the colour of the
+ * ground they stand on, so the veil cannot be seen on flat ground and only quiets what passes behind the words. When the
+ * page changes colour, the new colour rises through the bar in a third of a second. Veil and words change at the same line,
+ * so no letter ever passes through a middle tone it cannot be read on.
+ */
+.nav, .menu {
+  /* `haze` is how solid the veil is. Each is the least that keeps words at 4.5 to 1 over the worst thing behind them on that ground. */
+  --a-page: var(--page); --a-text: var(--ink); --a-mark: var(--mark); --a-run: #c8127f; --a-lit: 0.5; --a-haze: 64%; --a-glint: #204b41;
+  --b-page: var(--page); --b-text: var(--ink); --b-mark: var(--mark); --b-run: #c8127f; --b-lit: 0.5; --b-haze: 64%; --b-glint: #204b41;
+  /* `n` is how far the new colour has risen, 0 to 1. */
+  --n: 0; --k: calc(var(--n) * 100%);
+}
+:is(.nav, .menu)[data-from="pink"] { --a-page: var(--blush); --a-text: #3a0c2b; --a-mark: #8c0a5b; --a-lit: 0.42; --a-glint: #64224c; }
+:is(.nav, .menu):is([data-from="dark"], [data-from="deep"]) { --a-page: var(--night); --a-text: var(--page); --a-mark: var(--mark-light); --a-run: var(--mark-light); --a-lit: 1; --a-haze: 76%; --a-glint: #f5f8f6; }
+.nav[data-to="pink"] { --b-page: var(--blush); --b-text: #3a0c2b; --b-mark: #8c0a5b; --b-lit: 0.42; --b-glint: #64224c; }
+.nav:is([data-to="dark"], [data-to="deep"]) { --b-page: var(--night); --b-text: var(--page); --b-mark: var(--mark-light); --b-run: var(--mark-light); --b-lit: 1; --b-haze: 76%; --b-glint: #f5f8f6; }
+.nav[data-from="deep"] { --a-haze: 80%; }
+.nav[data-to="deep"] { --b-haze: 80%; }
+/* No blur, or none wanted: the veil does all the work. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nav.nav.nav { --a-haze: 92%; --b-haze: 92%; } }
+@media (prefers-reduced-transparency: reduce) { .nav.nav.nav { --a-haze: 96%; --b-haze: 96%; } }
+
+.nav {
+  --high: 44px; --above: max(10px, env(safe-area-inset-top)); --tail: 26px;
+  --left: max(var(--edge), env(safe-area-inset-left)); --right: max(var(--edge), env(safe-area-inset-right));
+  /* Colours for thin things, which can fade. */
+  --line: color-mix(in srgb, var(--b-text) var(--k), var(--a-text));
+  --tick: color-mix(in srgb, var(--b-mark) var(--k), var(--a-mark));
+  --pink-line: color-mix(in srgb, var(--b-run) var(--k), var(--a-run));
+  --lit: calc(var(--a-lit) * (1 - var(--n)) + var(--b-lit) * var(--n));
+  /* Colours for everything else, which change along the rising line. */
+  --ground: linear-gradient(to top, var(--b-page) var(--k), var(--a-page) 0);
+  --text: linear-gradient(to top, var(--b-text) var(--k), var(--a-text) 0);
+  position: fixed; z-index: 5; left: var(--left); right: var(--right); top: var(--above);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; height: var(--high);
+  color: var(--line); font: 600 15px/1 var(--sans); isolation: isolate; -webkit-tap-highlight-color: transparent;
+  transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform;
+}
+
+/*
+ * The veil. It melts away under the bar, so it has no edge. While an edge between two colours of the
+ * page is right behind it (`more`), it is more solid, so the other colour does not muddy it. The rising line starts at its foot
+ * and ends at its top.
+ */
+.nav::before {
+  --a-thick: calc(var(--a-haze) + max(0%, 88% - var(--a-haze)) * var(--more, 0)); --a-tint: color-mix(in srgb, var(--a-page) var(--a-thick), transparent); --a-veil: linear-gradient(var(--a-tint), var(--a-tint));
+  --b-thick: calc(var(--b-haze) + max(0%, 88% - var(--b-haze)) * var(--more, 0)); --b-tint: color-mix(in srgb, var(--b-page) var(--b-thick), transparent); --b-veil: linear-gradient(var(--b-tint), var(--b-tint));
+  --rise: calc(min(1, var(--n) * 8) * var(--tail) + var(--n) * var(--high) + max(0, var(--n) * 8 - 7) * var(--above));
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: calc(var(--left) * -1); right: calc(var(--right) * -1); top: calc(var(--above) * -1); bottom: calc(var(--tail) * -1);
+  background: var(--b-veil) 0 100% / 100% var(--rise) no-repeat, var(--a-veil) 0 0 / 100% calc(100% - var(--rise)) no-repeat;
+  -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px);
+  -webkit-mask: linear-gradient(to top, #0000, rgb(0 0 0 / 0.35) 9px, rgb(0 0 0 / 0.85) 19px, #000 var(--tail)); mask: linear-gradient(to top, #0000, rgb(0 0 0 / 0.35) 9px, rgb(0 0 0 / 0.85) 19px, #000 var(--tail));
+  opacity: 0;
+}
+/* The top of the gradient behind the forecasts (`.dark` in behind.module.css), which runs from left to right up here. Change them together. */
+.nav[data-from="deep"]::before { --a-veil: linear-gradient(90deg, rgb(from #143731 r g b / var(--a-thick)), rgb(from #143832 r g b / var(--a-thick)) 12%, rgb(from #133530 r g b / var(--a-thick)) 41.7%, rgb(from #112e29 r g b / var(--a-thick)) 73.8%, rgb(from #0e2722 r g b / var(--a-thick)) 105%); }
+.nav[data-to="deep"]::before { --b-veil: linear-gradient(90deg, rgb(from #143731 r g b / var(--b-thick)), rgb(from #143832 r g b / var(--b-thick)) 12%, rgb(from #133530 r g b / var(--b-thick)) 41.7%, rgb(from #112e29 r g b / var(--b-thick)) 73.8%, rgb(from #0e2722 r g b / var(--b-thick)) 105%); }
+.nav[data-veil="true"]::before { opacity: 1; }
+
+/*
+ * Out of the way while the page moves, back once it rests. The bar slides and its parts fade: a fade on the bar itself
+ * would cut the veil off from the page it blurs.
+ */
+.nav::before, .nav > :is(.slab, .open, .ends) { transition: opacity 300ms ease-out; }
+.nav > .home { transition: transform 160ms var(--settle), opacity 300ms ease-out; }
+.nav[data-away="true"] { transform: translateY(calc(-100% - var(--above))); pointer-events: none; transition: transform 300ms cubic-bezier(0.5, 0, 0.75, 0.4); }
+.nav[data-away="true"]::before, .nav[data-away="true"] > :is(.home, .slab, .open, .ends) { opacity: 0; transition-duration: 220ms; }
+
+.nav ul { margin: 0; padding: 0; list-style: none; }
+.nav a:not([data-btn]) { color: inherit; text-decoration: none; }
+.nav :focus-visible:not([data-btn]) { outline: 3px solid var(--line); outline-offset: -3px; }
+
+.item > span, .where, .word { display: flex; align-items: center; height: var(--high); white-space: nowrap; color: transparent; background: var(--text) text; -webkit-background-clip: text; background-clip: text; }
+
+/* The mark and the light on it. */
+.home { --shine: linear-gradient(to top, var(--b-glint) var(--k), var(--a-glint) 0); display: block; justify-self: start; transition: transform 160ms var(--settle); }
+.home:active { transform: scale(0.95); }
+.nav a.home:focus-visible { outline-offset: 4px; }
+
+.ends { display: flex; align-items: center; gap: 22px; }
+/* On small screens the bar has no room for it: it stands on the cover and in the menu. */
+.nav .ear { display: none; }
+
+/* The button is the text colour, not magenta: it is always in view, and magenta belongs to the data. */
+.nav .make { --accent: var(--tick); --field: var(--line); --fill: var(--text); --sweep: var(--tick); --high: inherit; --type: 15px; --side: 12px; --cut: 74%; }
+.nav .make [data-label] { display: flex; align-items: center; height: var(--high); color: transparent; background: var(--ground) text; -webkit-background-clip: text; background-clip: text; text-box: normal; padding-top: 0.2em; }
+
+/* ---------- Small screens: the middle says where you are and opens the menu ---------- */
+
+.nav .slab { display: none; }
+.open { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; height: var(--high); margin: 0; padding: 0 10px; border: 0; border-radius: 0; isolation: isolate; background: none; color: var(--line); font: 700 15px/1 var(--sans); text-align: left; }
+.open svg { flex: none; width: 17px; height: 17px; transition: transform 220ms var(--settle); }
+.where { min-width: 0; margin-right: auto; font-stretch: 86%; animation: turn 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes turn { from { opacity: 0; transform: translateY(6px); } }
+.word { display: none; }
+/* The track of the line: what is still to read. */
+.open::before, .run::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--line); opacity: 0.14; }
+.fill { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pink-line); transform: scaleX(var(--f, 0)); transform-origin: 0 0; }
+.open:active svg { transform: scaleX(0.7); }
+@media (max-width: 389px) {
+  .nav { gap: 8px; }
+  .nav .make { --side: 10px; }
+  /* The longest name does not fit here. The menu marks it, and the line still shows how far you are. */
+  .where:not(:only-of-type) { display: none; }
+  .where + .word { display: flex; margin-right: auto; }
+}
+@media (min-width: 721px) {
+  .nav { --above: 16px; grid-template-columns: 1fr auto 1fr; }
+  .nav > .ends { justify-self: end; gap: 10px; }
+  :global(html[data-stage="on"]) .nav .ear { display: grid; }
+  .nav .make { --type: 18px; --side: 18px; --cut: 70%; }
+  .open { min-width: 300px; padding: 0 16px; gap: 12px; }
+  .where { font-stretch: 100%; }
+  .where + .word { display: flex; font-weight: 500; }
+}
+
+/* ---------- Wide: every chapter in view ---------- */
+
+@media (min-width: 1000px) {
+  .open { display: none; }
+  .nav { grid-template-columns: auto auto auto; justify-content: space-between; }
+  .nav .slab { position: relative; isolation: isolate; display: flex; }
+}
+.item { position: relative; display: block; padding: 0 clamp(8px, 0.97vw, 16px); }
+/* The bold copy keeps the width still when a chapter becomes the current one. */
+.item > span { display: grid; align-content: center; justify-items: center; font-weight: 550; }
+.item > span::after { content: attr(data-name); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+.item[aria-current] > span { font-weight: 700; }
+/* How far you have read, along the foot of the names. Forecasts are not finished, so their line is not either. */
+/* One pixel longer than its chapter, so rounding never opens a crack before the next one. */
+.run { position: absolute; left: 0; right: -1px; bottom: 0; height: 3px; }
+.run::before { right: 1px; }
+.run::after { content: ""; position: absolute; inset: 0; background: var(--pink-line); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; will-change: transform; }
+[data-part="2027"] .run { -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, #0000 6px 10px); mask: repeating-linear-gradient(90deg, #000 0 6px, #0000 6px 10px); }
+/*
+ * Its light. Painted once and only moved with the line, so scrolling repaints nothing. It lies under the line and not
+ * inside it, so the gaps between the dashes cut the line and never the light. Both ends fade over 16px around the end of
+ * the line, so the light of one chapter runs into the next without a seam. On pale and blush it is half as strong: more
+ * of it there looks like a stain.
+ */
+.light, .fill::after { position: absolute; z-index: -1; left: -8px; right: -8px; bottom: -10px; height: 28px; opacity: var(--lit); pointer-events: none; --glow: linear-gradient(to top, transparent, rgb(from var(--pink-line) r g b / 0.05) 3px, rgb(from var(--pink-line) r g b / 0.16) 7px, rgb(from var(--pink-line) r g b / 0.5) 10px 13px, rgb(from var(--pink-line) r g b / 0.24) 15px, rgb(from var(--pink-line) r g b / 0.12) 18px, rgb(from var(--pink-line) r g b / 0.04) 23px, transparent); }
+.light { -webkit-mask: linear-gradient(90deg, #0000, #000 16px); mask: linear-gradient(90deg, #0000, #000 16px); }
+.light::after { content: ""; position: absolute; inset: 0; opacity: calc(var(--p, 0) * 40); background: var(--glow); -webkit-mask: linear-gradient(270deg, #0000, #000 16px); mask: linear-gradient(270deg, #0000, #000 16px); transform: translateX(calc((var(--p, 0) - 1) * (100% - 16px))); will-change: transform; }
+/* On small screens it stretches with the line. On night that line is always long, so its ends keep their shape. */
+.fill::after { content: ""; opacity: calc(var(--lit) * clamp(0, var(--f, 0) * 4 - 0.6, 1)); background: var(--glow); -webkit-mask: linear-gradient(90deg, #0000, #000 16px calc(100% - 16px), #0000); mask: linear-gradient(90deg, #0000, #000 16px calc(100% - 16px), #0000); }
+.slab > [data-part="2027"], .slab > [data-part="Sources"] { position: relative; margin-left: 11px; }
+.slab > [data-part="2027"]::before, .slab > [data-part="Sources"]::before { content: ""; position: absolute; left: -6px; top: 13px; bottom: 13px; width: 1px; background: var(--line); opacity: 0.4; }
+
+/* A breath of the text colour. It rests where you are and slides to what you point at. */
+.plate, .item[aria-current="page"]::before { position: absolute; z-index: -1; background: var(--line); }
+.plate { left: 0; top: 5px; width: 100px; height: calc(var(--high) - 11px); transform-origin: 0 0; opacity: 0; transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease-out; }
+.item[aria-current="page"]::before { content: ""; inset: 5px 0 6px; opacity: 0.07; }
+
+/* A short name like "Oil" is still a full finger wide on a touch screen this narrow. */
+@media (min-width: 1000px) and (max-width: 1199px) { .item { min-width: 44px; } }
+
+@media (min-width: 1280px) { .nav { grid-template-columns: 1fr auto 1fr; } }
+
+/* ---------- The menu ---------- */
+
+.menu { position: fixed; inset: 0 0 auto; width: 100%; max-width: none; max-height: 100svh; margin: 0; padding: 0; border: 0; overflow: hidden auto; overscroll-behavior: contain; background: var(--a-page); color: var(--a-text); --field: var(--a-page); --accent: var(--a-mark); --line: var(--a-text); --text: linear-gradient(var(--a-text), var(--a-text)); }
+.menu { clip-path: inset(0 0 100%); transition: clip-path 200ms cubic-bezier(0.3, 0, 0.8, 0.4), overlay 200ms allow-discrete, display 200ms allow-discrete; }
+.menu[open] { clip-path: inset(0); transition: clip-path 320ms cubic-bezier(0.2, 0.8, 0.2, 1), overlay 320ms allow-discrete, display 320ms allow-discrete; }
+@starting-style { .menu[open] { clip-path: inset(0 0 100%); } }
+.menu::backdrop { background: rgb(15 42 37 / 0.5); opacity: 0; transition: opacity 200ms ease-out, overlay 200ms allow-discrete, display 200ms allow-discrete; }
+.menu[open]::backdrop { opacity: 1; }
+@starting-style { .menu[open]::backdrop { opacity: 0; } }
+:global(html):has(.menu[open]) { overflow: hidden; }
+/* Its first line lies exactly over the bar, so the year does not move. */
+.sheet { padding: max(10px, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom, 0px)) max(var(--edge), env(safe-area-inset-left)); }
+.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+.rows[data-part="2027"] { grid-template-columns: 1fr; }
+.nav .row { display: flex; align-items: center; min-height: 54px; border-top: 1px solid color-mix(in srgb, currentColor 26%, transparent); font: 900 clamp(25px, 8vw, 38px)/1 var(--display); font-stretch: 70%; letter-spacing: -0.01em; text-transform: uppercase; transition: color 120ms ease-out; }
+.nav .row:is([aria-current], :active) { color: var(--a-mark); }
+.row[aria-current]::before { content: ""; width: 10px; height: 0.72em; margin-right: 9px; background: currentColor; }
+.last { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, currentColor 26%, transparent); }
+@media (max-width: 374px) { .nav .last > [data-btn] { --type: 17px; --side: 10px; } }
+@media (min-width: 721px) { .sheet { padding-top: 16px; } .rows { grid-template-columns: repeat(3, 1fr); } .last { grid-template-columns: auto auto; justify-content: start; } }
+
+@media (hover: hover) and (pointer: fine) {
+  .open:hover svg { transform: scaleX(1.2); }
+  .nav .row:hover { color: var(--a-mark); }
+}
+
+@media (forced-colors: active) { .nav span { background: none !important; color: CanvasText !important; } .slab, .open { border: 1px solid; } }
+@media print { .nav { display: none; } }

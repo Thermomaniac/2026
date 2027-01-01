@@ -1,0 +1,18 @@
+{
+  "source_id": "msci-world-factsheet",
+  "url": "https://www.msci.com/documents/10199/255599/msci-world-index.pdf",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "msci-world-return", "geography": "World", "period": "2016", "value": 8.15, "status": "observed", "quote": "MSCI World gross USD return, 2016: 8.15"},
+    {"series_id": "msci-world-return", "geography": "World", "period": "2017", "value": 23.07, "status": "observed", "quote": "MSCI World gross USD return, 2017: 23.07"},
+    {"series_id": "msci-world-return", "geography": "World", "period": "2018", "value": -8.2, "status": "observed", "quote": "MSCI World gross USD return, 2018: -8.2"},
+    {"series_id": "msci-world-return", "geography": "World", "period": "2019", "value": 28.4, "status": "observed", "quote": "MSCI World gross USD return, 2019: 28.4"},
+    {"series_id": "msci-world-return", "geography": "World", "period": "2020", "value": 16.5, "status": "observed", "quote": "MSCI World gross USD return, 2020: 16.5"},
+    {"series_id": "msci-world-return", "geography": "World", "period": "2021", "value": 22.35, "status": "observed", "quote": "MSCI World gross USD return, 2021: 22.35"},
+    {"series_id": "msci-world-return", "geography": "World", "period": "2022", "value": -17.73, "status": "observed", "quote": "MSCI World gross USD return, 2022: -17.73"},
+    {"series_id": "msci-world-return", "geography": "World", "period": "2023", "value": 24.42, "status": "observed", "quote": "MSCI World gross USD return, 2023: 24.42"},
+    {"series_id": "msci-world-return", "geography": "World", "period": "2024", "value": 19.19, "status": "observed", "quote": "MSCI World gross USD return, 2024: 19.19"},
+    {"series_id": "msci-world-return", "geography": "World", "period": "2025", "value": 21.6, "status": "observed", "quote": "MSCI World gross USD return, 2025: 21.6"},
+    {"series_id": "msci-world-return", "geography": "World", "period": "2026", "value": 7.79, "status": "provisional", "quote": "MSCI World gross USD return, 2026: 7.79 to 30 November"}
+  ]
+}

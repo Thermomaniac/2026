@@ -1,0 +1,10 @@
+{
+  "source_id": "senate-history",
+  "url": "https://www.senate.gov/history/partydiv.htm",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "senate-seats", "geography": "Democrats, after 2024", "period": "2024-11-05", "value": 45, "status": "observed", "quote": "119th Congress: 53 Republicans, 45 Democrats, 2 Independents"},
+    {"series_id": "senate-seats", "geography": "Independents, after 2024", "period": "2024-11-05", "value": 2, "status": "observed", "quote": "119th Congress: 53 Republicans, 45 Democrats, 2 Independents"},
+    {"series_id": "senate-seats", "geography": "Republicans, after 2024", "period": "2024-11-05", "value": 53, "status": "observed", "quote": "119th Congress: 53 Republicans, 45 Democrats, 2 Independents"}
+  ]
+}

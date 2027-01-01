@@ -1,0 +1,13 @@
+{
+  "source_id": "swissre-2026-12",
+  "url": "https://www.swissre.com/press-release/Global-insured-natural-catastrophe-losses-in-2026-fall-below-USD-100-billion-for-first-time-in-seven-years/d46ec198-1fd7-43d6-91e9-ece88dc58fde",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "disaster-losses", "geography": "World", "period": "2025", "value": 228, "status": "estimated", "quote": "Economic losses from natural catastrophes, 2025: USD 228 billion"},
+    {"series_id": "disaster-losses", "geography": "World", "period": "2026", "value": 210, "status": "provisional", "quote": "Economic losses from natural catastrophes, 2026: USD 210 billion"},
+    {"series_id": "disaster-insured", "geography": "World", "period": "2025", "value": 112, "status": "estimated", "quote": "Insured losses from natural catastrophes, 2025: USD 112 billion"},
+    {"series_id": "disaster-insured", "geography": "World", "period": "2026", "value": 90, "status": "provisional", "quote": "Insured losses from natural catastrophes, 2026: USD 90 billion"},
+    {"series_id": "disaster-losses", "geography": "World, ten-year average", "period": "2016/2025", "value": 287, "status": "estimated", "quote": "Ten-year average economic losses: USD 287 billion"},
+    {"series_id": "disaster-insured", "geography": "World, ten-year average", "period": "2016/2025", "value": 122, "status": "estimated", "quote": "Ten-year average insured losses: USD 122 billion"}
+  ]
+}

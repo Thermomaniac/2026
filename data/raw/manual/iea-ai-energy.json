@@ -1,0 +1,8 @@
+{
+  "source_id": "iea-ai-energy",
+  "url": "https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "data-centre-power", "geography": "World", "period": "2025", "value": 485, "status": "estimated", "quote": "data centre electricity consumption, 2025: 485 TWh"}
+  ]
+}

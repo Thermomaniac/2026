@@ -1,0 +1,117 @@
+/*
+ * One button in three strengths: solid, line and ghost. The shape is drawn behind the words and cut by four corners. The
+ * face and the stroke read the same corners, so they bend as one. A ghost has no shape, only a rule under its words.
+ */
+.btn {
+  --high: 52px; --side: 20px; --type: 19px; --stroke: 2.5px; --amp: 1; --cut: 70%; --gap: -0.005em;
+  /* How far a corner may travel outside the box. */
+  --bleed: 16px;
+  /* The pose. At rest it is a plain rectangle. */
+  --tlx: 0; --tly: 0; --trx: 0; --try: 0; --brx: 0; --bry: 0; --blx: 0; --bly: 0;
+  --skew: 0deg; --sx: 1; --sy: 1; --word: none; --kick: none;
+  --body: 620ms var(--spring); --quick: 460ms var(--spring-quick);
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  min-height: var(--high); margin: 0; padding: 0 var(--side); border: 0; border-radius: 0; background: none; color: inherit;
+  font: 900 var(--type)/0.98 var(--display); font-stretch: var(--cut); letter-spacing: var(--gap); text-transform: uppercase; text-decoration: none; text-align: left; white-space: nowrap;
+  appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; list-style: none;
+}
+.btn::-webkit-details-marker { display: none; }
+.sm { --high: 44px; --side: 14px; --type: 16px; --stroke: 2px; --amp: 0.75; --cut: 82%; --gap: 0.015em; } /* Small letters need open counters. */
+.lg { --high: 64px; --side: 26px; --type: 25px; }
+.bare { width: var(--high); padding: 0; }
+@media (max-width: 720px) {
+  .lg { --high: 54px; --side: 15px; --type: 19px; }
+}
+/* Low windows: the hero buttons stand right over the year. */
+@media (min-width: 721px) and (max-height: 760px) { .lg { --high: 54px; --side: 22px; --type: 22px; } }
+@media (max-width: 374px) { .lg { --side: 10px; --type: 16px; } }
+
+/*
+ * Colours come from the section: its text colour, its accent and its --field, which is the colour of the ground. Words on
+ * a filled shape take the colour of the ground, as if they were cut out of it, so one rule serves sage, blush and night.
+ * A second colour, --sweep, waits outside on the left and runs in under the pointer.
+ */
+.solid { --fill: var(--accent); --sweep: currentColor; --print: var(--field); }
+.line { --line: currentColor; --fill: color-mix(in srgb, var(--field) 86%, transparent); --sweep: var(--accent); --print: currentColor; }
+/* Chosen, or the page you are on. */
+.line:is([aria-pressed="true"], [aria-current], :has(> :checked)) { --fill: currentColor; --print: var(--field); }
+
+.face, .line::after {
+  position: absolute; inset: calc(var(--bleed) * -1); z-index: -1; pointer-events: none;
+  --x0: calc(var(--bleed) + var(--amp) * var(--tlx) * 1px); --y0: calc(var(--bleed) + var(--amp) * var(--tly) * 1px);
+  --x1: calc(100% - var(--bleed) + var(--amp) * var(--trx) * 1px); --y1: calc(var(--bleed) + var(--amp) * var(--try) * 1px);
+  --x2: calc(100% - var(--bleed) + var(--amp) * var(--brx) * 1px); --y2: calc(100% - var(--bleed) + var(--amp) * var(--bry) * 1px);
+  --x3: calc(var(--bleed) + var(--amp) * var(--blx) * 1px); --y3: calc(100% - var(--bleed) + var(--amp) * var(--bly) * 1px);
+  clip-path: polygon(var(--x0) var(--y0), var(--x1) var(--y1), var(--x2) var(--y2), var(--x3) var(--y3));
+  transform: skewX(var(--skew)) scale(var(--sx), var(--sy));
+  transition: clip-path var(--body), transform var(--body);
+}
+.face { background: var(--fill); }
+.face > i { position: absolute; inset: 0; background: var(--sweep); transform: translateX(-101%); transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* The stroke is a frame with a real hole in it, so the ground shows through. */
+.line::after {
+  content: ""; background: var(--line);
+  clip-path: polygon(evenodd,
+    var(--x0) var(--y0), var(--x1) var(--y1), var(--x2) var(--y2), var(--x3) var(--y3), var(--x0) var(--y0),
+    calc(var(--x0) + var(--stroke)) calc(var(--y0) + var(--stroke)), calc(var(--x1) - var(--stroke)) calc(var(--y1) + var(--stroke)), calc(var(--x2) - var(--stroke)) calc(var(--y2) - var(--stroke)), calc(var(--x3) + var(--stroke)) calc(var(--y3) - var(--stroke)), calc(var(--x0) + var(--stroke)) calc(var(--y0) + var(--stroke)));
+}
+
+/* No box. A thin rule says it can be pressed, and a full one is drawn over it from the left. */
+.ghost { --high: 44px; --side: 0px; --print: currentColor; }
+.ghost:not(.bare)::before, .ghost:not(.bare)::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% + var(--type) * 0.68); height: 2px; background: currentColor; opacity: 0.32; pointer-events: none; }
+.ghost:not(.bare)::after { background: var(--accent); opacity: 1; transform: scaleX(0); transform-origin: 100% 50%; transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Capitals sit in the exact middle where the browser can trim the line to them. */
+.label > span { display: block; text-box: trim-both cap alphabetic; }
+.label { display: block; color: var(--print); transform: var(--word); transition: transform var(--quick), color 120ms ease-out; }
+.label[data-room]::after { content: attr(data-room); display: block; height: 0; overflow: hidden; visibility: hidden; }
+.icon { flex: none; display: grid; width: 0.95em; height: 0.95em; color: var(--print); transform: var(--kick); transition: transform var(--quick), color 120ms ease-out; }
+.icon svg { grid-area: 1 / 1; display: block; width: 100%; height: 100%; overflow: visible; }
+.bare .icon { width: 20px; height: 20px; }
+/* Off and on. On is a pressed button, a picked choice, or open details. */
+.pair svg:last-child, :is([aria-pressed="true"], :has(> :checked), [open] > .btn) > .pair svg:first-child { visibility: hidden; }
+:is([aria-pressed="true"], :has(> :checked), [open] > .btn) > .pair svg:last-child { visibility: visible; }
+
+/* The real input of a choice lies over the whole button. */
+.btn > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    z-index: 2;
+    --tlx: -3; --tly: 4; --trx: 8; --try: -5; --brx: -2; --bry: 3; --blx: -7; --bly: 6;
+    --skew: -5deg; --sx: 1.015; --sy: 0.97; --word: translateX(-1px);
+  }
+  .btn:hover:not(:disabled) > .face > i { transform: none; }
+  .line:hover:not(:disabled) { --line: var(--accent); --print: var(--field); }
+  .ghost:hover:not(:disabled) { --print: var(--accent); --word: none; }
+  .ghost:hover:not(:disabled)::after { transform: none; transform-origin: 0 50%; }
+  .btn:hover:not(:disabled) > .icon { --kick: translateX(5px); }
+  .btn:hover:not(:disabled) > .icon[data-go="left"] { --kick: translateX(-5px); }
+  .btn:hover:not(:disabled) > .icon:is([data-go="down"], [data-go="save"]) { --kick: translateY(5px); }
+  .btn:hover:not(:disabled) > .icon:is([data-go="up"], [data-go="share"], [data-go="copy"]) { --kick: translateY(-5px); }
+  .btn:hover:not(:disabled) > .icon:is([data-go="close"], [data-go="plus"]) { --kick: rotate(90deg); }
+  .btn:is([aria-pressed="true"], :has(> :checked)):hover:not(:disabled) > .icon.pair { --kick: scale(1.22); }
+}
+/* Pressed: flat, wide and fast. Letting go springs back. */
+.btn:active:not(:disabled) {
+  --body: 80ms ease-out; --quick: 80ms ease-out;
+  --tlx: -2; --tly: 4; --trx: 2; --try: 4; --brx: 5; --bry: -1; --blx: -5; --bly: -1;
+  --skew: 0deg; --sx: 1.01; --sy: 0.9; --word: translateY(2px);
+}
+.btn:active:not(:disabled) > .face > i { transform: none; transition-duration: 80ms; }
+.line:active:not(:disabled) { --line: var(--accent); --print: var(--field); }
+.ghost:active:not(:disabled) { --print: var(--accent); }
+.ghost:active:not(:disabled)::after { transform: none; transition-duration: 80ms; }
+.btn:active:not(:disabled) > .icon { --kick: translateY(2px); }
+
+.btn:is(:focus-visible, :has(> :focus-visible)) { outline: 3px solid var(--ring, currentColor); outline-offset: 4px; z-index: 2; }
+.btn > input:focus-visible { outline: 0; }
+.btn:disabled { --faint: color-mix(in srgb, currentColor 62%, var(--field)); --line: var(--faint); --print: var(--faint); cursor: not-allowed; }
+.solid:disabled { --fill: var(--faint); --print: var(--field); }
+
+/* Less motion: the colours still answer, at once, and the shape stays put. */
+@media (prefers-reduced-motion: reduce) {
+  .btn.btn.btn.btn.btn { --tlx: 0; --tly: 0; --trx: 0; --try: 0; --brx: 0; --bry: 0; --blx: 0; --bly: 0; --skew: 0deg; --sx: 1; --sy: 1; --word: none; }
+  .btn.btn.btn.btn.btn > .icon { --kick: none; }
+}
+@media (forced-colors: active) { .btn { border: 2px solid; } }

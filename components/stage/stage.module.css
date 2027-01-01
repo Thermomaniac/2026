@@ -1,0 +1,175 @@
+/* The 3D sits behind the whole page. Without it, everything below falls back to a plain column. */
+.stage { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; pointer-events: none; }
+/* Low phones: the charts stand a little lower, which leaves room for the headline. The storm stays where it is. */
+.stage:not([data-behind]) { --lift: max(clamp(0, 1 - (var(--t, 0) - 1.1) * 2, 1), clamp(0, (var(--t, 0) - var(--ending)) * 2, 1)); height: calc(100lvh + var(--grow)); transform: translateY(calc(var(--shift) - var(--lift) * (var(--shift) + var(--grow) / 2))); }
+/* The moved picture leaves a strip at the top, which has to have the colour of the chapter. */
+.stage[data-behind] { --pinked: clamp(0, (var(--pink, 0) - 0.96) * 40, 1); --darkened: clamp(0, (var(--dark, 0) - 0.96) * 40, 1); background: color-mix(in srgb, var(--night) calc(var(--darkened) * 100%), color-mix(in srgb, var(--blush) calc(var(--pinked) * 100%), var(--page))); }
+.stage canvas { display: block; width: 100%; height: 100%; animation: arrive 300ms ease-out; }
+@keyframes arrive { from { opacity: 0; } }
+
+/* ---------- The words of a screen, the same everywhere ---------- */
+
+.scene { position: relative; padding: 0 var(--edge); }
+.head { display: grid; gap: var(--gap-m); justify-items: start; align-content: start; }
+.head h3 { margin: 0; font: 900 var(--t-head)/0.88 var(--display); font-stretch: 70%; letter-spacing: -0.02em; text-transform: uppercase; text-wrap: balance; }
+.main { display: flex; flex-wrap: wrap; align-items: start; gap: var(--gap-m) var(--gap-l); margin-top: 4px; }
+/* Every number stands under its own hairline, like the columns of a printed table. */
+.more { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--gap-l) 2.4vw; margin: 0; padding: 0; list-style: none; }
+.more li { padding-top: 14px; border-top: 1px solid var(--rule); }
+.tool { min-width: 0; }
+.again { display: none; }
+.late { display: contents; }
+
+/* Printed on the same solid plates as the labels, so they read in front of anything. */
+.opening { --plate: var(--ink); --print: var(--page); display: grid; justify-items: start; }
+.opening h2 { margin: 0; padding: 0.14em 0.17em 0.17em; background: var(--plate); color: var(--print); font: 900 min(19.5vw, 250px)/0.8 var(--display); font-stretch: 70%; letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+@media (min-width: 721px) and (min-aspect-ratio: 1 / 1) { .opening h2 { font-size: min(14.4vw, 250px); } .opening br { display: none; } }
+.opening p { padding: 0.55em 0.7em 0.6em; background: var(--page); color: var(--ink); font: 700 clamp(17px, 2vw, 34px)/1.2 var(--sans); letter-spacing: -0.015em; text-wrap: balance; }
+
+.mark { display: none; }
+
+/* A line from the point to a solid plate. */
+.callout { --x: var(--sx); --y: var(--sy); position: absolute; left: 0; top: 0; }
+.callout i { position: absolute; left: 0; top: 0; width: hypot(var(--x), var(--y)); height: 2px; margin-top: -1px; background: var(--mark); transform-origin: 0 50%; transform: rotate(atan2(var(--y), var(--x))); }
+.callout i::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
+.callout > b { position: absolute; left: var(--x); top: var(--y); padding: 9px 12px; background: var(--mark); color: var(--page); font: 700 var(--t-label)/1.2 var(--sans); }
+.callout > b br + span { font-weight: 600; }
+.middle > b { transform: translate(-50%, -100%); }
+.start > b { transform: translate(-2px, -100%); }
+.end > b { transform: translate(calc(-100% + 2px), -100%); }
+.ink i, .paper i { height: 1.5px; background: var(--ink); }
+.ink > b { padding: 7px 10px; background: var(--ink); font-weight: 600; }
+.paper > b { padding: 7px 9px; background: #fff; color: var(--ink); font-weight: 600; }
+@media (max-width: 720px) { .callout.callout > b { padding: 5px 8px; } }
+@media (max-width: 359px) { .callout.callout > b { padding: 4px 5px; } }
+@media (min-width: 721px) { .callout { --x: var(--wx); --y: var(--wy); } }
+@media (min-width: 721px) and (max-height: 760px) { .callout { --y: calc(var(--wy) * 0.92); } .callout.callout > b { padding: 5px 9px; } }
+
+/* ---------- The plain page ---------- */
+
+:global(html:not([data-stage="on"])) {
+  .opening { padding: clamp(56px, 7vw, 120px) 0 var(--gap-m); }
+  .head { padding-top: var(--gap-xl); }
+  .plain { margin: var(--gap-l) 0; }
+  .foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-l); padding-bottom: clamp(56px, 7vw, 112px); }
+  .more { max-width: 1100px; }
+  .tool { width: 100%; max-width: 520px; }
+  .source { justify-self: end; }
+  .labels { display: none; }
+}
+
+/* ---------- On stage ---------- */
+
+:global(html[data-stage="on"]) {
+  .plain { display: none; }
+  /*
+   * A chapter is only scroll length here: its words are in the pin. The next chapter's box comes up over the words of this
+   * one while they still stand, so it must let the pointer through. The cover takes drags, and so does the end: see stage.ts.
+   */
+  .scene { height: calc(var(--screens) * 100svh); padding: 0; pointer-events: none; }
+  .scene[data-scene="cover"] { pointer-events: auto; }
+  /* Fixed, not sticky: a sticky chapter would scroll away during its last screen, while its objects still stand there. */
+  .pin { position: fixed; inset: 0; height: 100svh; overflow: clip; pointer-events: none; }
+  .beat {
+    --k: 0; --o: 0;
+    position: absolute; margin: 0; pointer-events: none;
+    opacity: calc(min(1, var(--k) * 3) * (1 - var(--o)));
+    transform: translateY(calc((1 - var(--k)) * 28px - var(--o) * 40px));
+  }
+  .beat[data-live] :is(a, input, button) { pointer-events: auto; }
+  .word { opacity: clamp(0.14, calc((var(--k) * 1.5 - var(--i)) * 3), 1); }
+
+  .head { left: var(--edge); right: var(--edge); top: calc(var(--rail) + 10px); gap: 10px; }
+  .main { margin-top: 2px; }
+  .foot { inset: calc(var(--rail) + 10px) var(--edge) max(10px, env(safe-area-inset-bottom)); display: grid; grid-template: "." 1fr "legend" auto "list" auto "tool" auto "more" auto "source" auto / minmax(0, 1fr); row-gap: 9px; }
+  .tool { grid-area: tool; }
+  .list { grid-area: list; }
+  .legend { grid-area: legend; }
+  .more { grid-area: more; }
+  .source { position: relative; z-index: 1; grid-area: source; justify-self: end; }
+  .labels { inset: 0; transform: none; transition: opacity 140ms ease-out; }
+  .opening { left: var(--edge); right: var(--edge); top: 50%; translate: 0 -56%; }
+
+  /* A label pinned to the scene. The point is the piece, and the label keeps its distance from it. */
+  .mark { position: absolute; left: 0; top: 0; display: block; font: 600 var(--t-label)/1 var(--sans); white-space: nowrap; }
+  .mark > span { position: absolute; width: max-content; }
+  .over { left: 0; bottom: var(--clear); transform: translateX(-50%); }
+  .under { left: 0; top: var(--clear); transform: translateX(-50%); }
+  .left { right: var(--clear); top: 0; transform: translateY(-50%); }
+  .right { left: var(--clear); top: 0; transform: translateY(-50%); }
+}
+@media (max-width: 720px), (max-aspect-ratio: 1 / 1) {
+  :global(html[data-stage="on"]) {
+    .legend { margin-bottom: -10px; }
+  }
+}
+/* The clock can pass a chart that has not been drawn yet, so labels also wait for the pieces themselves. */
+:global(html[data-stage="on"][data-landed="false"]) .labels.labels { opacity: 0; }
+/* One row per number: three columns are too narrow for a number with its unit. */
+@media (max-width: 720px) {
+  .more.more { grid-template-columns: max-content minmax(0, 1fr); gap: 0 14px; }
+  .more li, .more li > p { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: baseline; gap: 14px; }
+  .more li { padding-block: 6px; }
+}
+/*
+ * Low phones cannot hold a chart and all its words at once. The chart comes first, with its own labels. Halfway through its
+ * stand a sheet with the other numbers slides over the lower part.
+ */
+@media (max-width: 720px) and (max-height: 780px) {
+  :root { --grow: clamp(0px, (760px - 100svh) * 0.37, 44px); --shift: clamp(0px, (760px - 100svh) * 0.22, 26px); }
+  :global(html[data-stage="on"]) {
+    .head { top: calc(var(--rail) + 6px); gap: 6px; }
+    .labels { transform: translateY(var(--shift)); }
+    .extra { display: none; }
+    .late {
+      position: absolute; left: calc(var(--edge) * -1); right: calc(var(--edge) * -1); bottom: calc(max(10px, env(safe-area-inset-bottom)) * -1);
+      display: grid; gap: 11px; padding: 14px var(--edge) calc(max(10px, env(safe-area-inset-bottom)) + 54px);
+      border-top: 2px solid currentColor; background: var(--field);
+      transform: translateY(calc((1 - clamp(0, (var(--t) - var(--late)) * 5, 1)) * 102%));
+    }
+    .foot[data-live] .late { pointer-events: auto; }
+    /* Part way up, the sheet's rows would print through the source link. The link stands on a strip of the ground, over the sheet. */
+    .foot::after {
+      content: ""; position: absolute; left: calc(var(--edge) * -1); right: calc(var(--edge) * -1); bottom: calc(max(6px, env(safe-area-inset-bottom)) * -1);
+      height: calc(max(6px, env(safe-area-inset-bottom)) + 48px); background: var(--field); pointer-events: none;
+      opacity: clamp(0, (var(--t) - var(--late)) * 100, 1);
+    }
+    .late > * { grid-area: auto; }
+    .again { display: block; }
+    .foot { row-gap: 7px; bottom: max(6px, env(safe-area-inset-bottom)); }
+    /* Under it are only the rows that moved to the sheet, and their gaps. */
+    .legend { margin-bottom: -43px; }
+  }
+}
+@media (min-width: 721px) {
+  :global(html[data-stage="on"]) .head { gap: var(--gap-m); }
+}
+@media (min-width: 721px) and (min-aspect-ratio: 1 / 1) {
+  :global(html[data-stage="on"]) {
+    .head { right: auto; width: min(35.5vw, 640px); top: calc(var(--rail) + 4svh); }
+    .main { row-gap: var(--gap-l); margin-top: var(--gap-m); }
+    .foot { inset: calc(var(--rail) + 4svh) var(--edge) 22px; grid-template: ". ." 1fr "list list" auto "more tool" auto "more source" auto / minmax(0, 1fr) auto; column-gap: var(--gap-l); align-items: end; }
+    .foot:not(:has(.tool)) { row-gap: 0; }
+    /* Its area is not in this grid, and an unknown area would add columns. */
+    .legend { display: none; }
+    .tool { justify-self: end; width: min(33vw, 520px); }
+    .list { justify-self: start; width: min(38vw, 480px); margin-bottom: var(--gap-m); }
+    /* One grid for all columns, so numbers share a baseline and captions share a first line. */
+    .more { grid-template: auto auto / repeat(3, minmax(0, 15.4vw)); gap: 0 2vw; }
+    .more li, .more li > p { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: 10px; }
+  }
+}
+/* Small, low windows: the years stand right over the numbers, so the numbers give up their hairline. */
+@media (min-width: 721px) and (max-width: 1199px) and (max-height: 760px) and (min-aspect-ratio: 1 / 1) {
+  :global(html[data-stage="on"]) {
+    .more li { padding-top: 0; border-top: 0; }
+    .more li, .more li > p { row-gap: 5px; }
+    .more li > p > span:last-child { line-height: 1.2; }
+  }
+}
+/* Tall windows, such as upright tablets: two numbers stand side by side, as on phones, so the chart under them stays clear of the words. */
+@media (min-width: 721px) and (max-aspect-ratio: 1 / 1) {
+  :global(html[data-stage="on"]) .main:has(> * + *) { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+}
+/* Narrow phones: the words wrap one line more and reach into the chart, so they are set smaller. Low phones have their own sizes. */
+@media (max-width: 380px) and (min-height: 701px) { :global(html[data-stage="on"]) .head { --t-head: 33px; --t-main: 46px; --t-desc: 15px; } }

@@ -1,0 +1,16 @@
+/* A speaker. Off, it is crossed out. On, two waves leave it and keep beating as long as the storm can be heard. */
+.sound { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:global(html:not([data-stage="on"])) .sound { display: none; }
+.sound::before { content: ""; position: absolute; inset: 5px; background: currentColor; opacity: 0; transition: opacity 160ms ease-out; }
+.sound svg { position: relative; width: 25px; height: 23px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.8; transition: transform 220ms var(--settle); }
+.sound:active svg { transform: scale(0.88); }
+.sound .horn { fill: currentColor; stroke: none; }
+.near, .far { opacity: 0; transform: translateX(-5px) scale(0.6); transform-origin: 13px 12px; transition: opacity 140ms ease-out, transform 200ms ease-out; }
+.cross { transform-origin: 20.5px 12px; transition: opacity 140ms ease-out 60ms, transform 320ms var(--settle) 60ms; }
+.sound[aria-pressed="true"] :is(.near, .far) { opacity: 1; transform: none; transition: opacity 160ms ease-out, transform 360ms var(--settle); }
+.sound[aria-pressed="true"] .far { transition-delay: 80ms; animation: beat 1.7s ease-in-out 500ms infinite; }
+.sound[aria-pressed="true"] .near { animation: beat 1.7s ease-in-out 320ms infinite; }
+.sound[aria-pressed="true"] .cross { opacity: 0; transform: scale(0.3) rotate(45deg); transition-delay: 0s; }
+@keyframes beat { 50% { opacity: 0.45; } }
+.sound:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+@media (hover: hover) { .sound:hover::before { opacity: 0.08; } }

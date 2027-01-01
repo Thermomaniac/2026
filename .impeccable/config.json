@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "components/nav/nav.module.css"
+        ],
+        "createdAt": "2026-12-31T07:47:11.461Z",
+        "reason": "Claude decided, not the user: hard-stop swap between two solid text colours tied to the page surface, no visible blend"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "components/nav/nav.module.css"
+        ],
+        "createdAt": "2026-12-31T07:47:11.476Z",
+        "reason": "Claude decided, not the user: full-width horizontal reading-progress line along the bottom edge, not a side bar"
+      }
+    ]
+  }
+}

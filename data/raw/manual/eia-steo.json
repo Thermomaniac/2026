@@ -1,0 +1,9 @@
+{
+  "source_id": "eia-steo",
+  "url": "https://www.eia.gov/outlooks/steo/report/global_oil.php",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "oil-forecast", "geography": "World", "period": "2026", "value": 96, "status": "projected", "quote": "Brent spot price, annual average 2026: 96"},
+    {"series_id": "oil-forecast", "geography": "World", "period": "2027", "value": 85, "status": "forecast", "quote": "Brent spot price, annual average 2027: 85"}
+  ]
+}

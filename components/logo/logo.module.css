@@ -1,0 +1,19 @@
+.logo { position: relative; display: block; width: 45px; height: 44px; background: var(--text); }
+/*
+ * The light of the opening, at the size of the mark: a crisp edge with a bright lip, a fade behind it, a thin line ahead. It only ever moves
+ * sideways, so its colours still change along the rising line.
+ */
+.logo::before {
+  content: ""; position: absolute; inset: 0 -24px; background: var(--shine);
+  --light: linear-gradient(116.565deg, #0000 38.8px, rgb(0 0 0 / 0.25) 43.5px, rgb(0 0 0 / 0.65) 50.6px 54px, #000 55.3px, #0000 55.9px 57.4px, rgb(0 0 0 / 0.5) 57.6px 58.2px, #0000 58.5px);
+  -webkit-mask: var(--light); mask: var(--light);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover > .logo::before { animation: sweep 640ms; }
+}
+/* Once: out to the right, and in again from the left to where it was. */
+@keyframes sweep { 0% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); } 42% { transform: translateX(52px); } 42.01% { transform: translateX(-48px); animation-timing-function: cubic-bezier(0.15, 0.5, 0.3, 1); } 100% { transform: none; } }
+@media (hover: hover) and (prefers-reduced-motion: reduce) { a:hover > .logo { background: var(--shine); } }
+
+@media (forced-colors: active) { .logo { background: LinkText; forced-color-adjust: none; } .logo::before { display: none; } }

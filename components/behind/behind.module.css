@@ -1,0 +1,47 @@
+.behind { position: fixed; inset: 0 0 auto; height: 100lvh; overflow: clip; pointer-events: none; user-select: none; --giant: color-mix(in srgb, var(--ink) 11%, var(--page)); }
+:global(html:not([data-stage="on"])) .behind { display: none; }
+.behind > * { position: absolute; }
+
+/* How far through its own time each layer is, 0 to 1. */
+.whirl, .word { --p: clamp(0, calc((var(--t, 0) - var(--from)) / var(--for)), 1); }
+
+/* The names of the months, wound up in the storm that drops them into the calendar. */
+.whirl {
+  left: 50%; top: 56%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax;
+  transform: scaleY(0.36) scale(calc(0.42 + var(--p) * 0.58));
+  opacity: calc(min(1, var(--p) * 4) * min(1, (1 - var(--p)) * 4) * 0.34);
+}
+.whirl svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(calc(var(--t, 0) * 105deg)); will-change: transform; }
+.whirl text { fill: var(--ink); font-family: var(--display); font-weight: 800; font-stretch: 135%; text-transform: uppercase; }
+
+.word { inset: 0; display: grid; place-items: center; opacity: calc(min(1, var(--p) * 7) * min(1, (1 - var(--p)) * 7)); }
+/* Wide enough to run from edge to edge, whatever the word. */
+.word span { color: var(--giant); font-family: var(--display); font-weight: 800; font-size: calc(132vw / var(--letters)); font-stretch: 100%; letter-spacing: -0.04em; line-height: 0.72; white-space: nowrap; will-change: transform; }
+.swing span { font-stretch: 118%; transform: translateX(calc((0.5 - var(--p)) * 24vw)) rotate(calc((var(--p) - 0.35) * 11deg)); }
+.sink span { font-stretch: 84%; font-size: calc(150vw / var(--letters)); transform: translateY(calc((var(--p) - 0.4) * 56svh)); }
+.climb span { font-stretch: 80%; font-size: calc(156vw / var(--letters)); transform-origin: 50% 100%; transform: translateY(12svh) scaleY(calc(0.6 + var(--p) * 0.7)); }
+.flatten span { transform-origin: 50% 100%; transform: translateX(calc((0.5 - var(--p)) * 10vw)) scaleY(calc(1.8 - var(--p) * 1.1)); }
+.shrink span { transform: scale(calc(1.2 - var(--p) * 0.4)); }
+.swell span { font-stretch: 118%; transform: scale(calc(0.76 + var(--p) * 0.42)) rotate(calc((var(--p) - 0.5) * -7deg)); }
+/* On blush the words are a deeper blush, and on night a lighter night. Each is as quiet as the grey ones on the pale page. */
+.word[data-scene-of="jobs"] { --giant: color-mix(in srgb, var(--mark) 10%, var(--blush)); }
+.word[data-scene-of="outlook"] { --giant: color-mix(in srgb, var(--page) 9%, var(--night)); }
+
+/* Jobs arrive on a wave of pink with a curved edge. It drains the same way before the disasters. */
+.pink { left: -30vw; top: 0; width: 160vw; height: calc(110lvh + 34vw); border-radius: 50% 50% 0 0 / 34vw 34vw 0 0; background: var(--blush); transform: translateY(calc(104lvh - var(--pink, 0) * (104lvh + 34vw))); }
+
+/*
+ * The forecasts arrive behind a slanted edge that climbs the page, and it leaves the same way. --wipe is 0 pale, 1 dark, 2 pale again.
+ * The words of the dark screens are inside, so they are cut by the same edge.
+ */
+.dark {
+  --up: calc(clamp(0, var(--wipe, 0), 1) * 128%); --off: calc(clamp(0, var(--wipe, 0) - 1, 1) * 128%);
+  inset: 0; background: radial-gradient(125% 156% at 12% -7.5%, #143932, #133530 25%, #112e29 50%, #0e2722 75%, #0d241f);
+  clip-path: polygon(0 calc(100% - var(--up)), 100% calc(128% - var(--up)), 100% calc(128% - var(--off)), 0 calc(100% - var(--off)));
+}
+.dark > * { position: absolute; }
+
+@media (max-width: 720px), (max-aspect-ratio: 1 / 1) {
+  .word { padding-bottom: 6svh; }
+  .whirl { top: 46%; }
+}

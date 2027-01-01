@@ -1,0 +1,22 @@
+{
+  "ilo-unemployment": {
+    "file": "ilo-unemployment.csv",
+    "retrieved_at": "2026-12-31T03:30:37.781Z",
+    "checksum": "983fb06f3bb8c94c808f24aed91dfbc0626888165ea57ac44c52c784c9959f59"
+  },
+  "imf-inflation": {
+    "file": "imf-inflation.json",
+    "retrieved_at": "2026-12-31T03:30:37.782Z",
+    "checksum": "e36fb78dc58c5b50df615add2656469d316fe0c11416559b473de78d56b9aa1d"
+  },
+  "imf-growth": {
+    "file": "imf-growth.json",
+    "retrieved_at": "2026-12-31T03:30:37.809Z",
+    "checksum": "5200170b0f19f025e4e0a4e7685d8d5182e11068bff6ef4c92aea400739f0148"
+  },
+  "eia-brent": {
+    "file": "eia-brent.csv",
+    "retrieved_at": "2026-12-31T05:59:01.091Z",
+    "checksum": "9b271e478837b5037dec10a288ad973a0081954692d85ae13f8722a6829a1176"
+  }
+}

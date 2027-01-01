@@ -1,0 +1,9 @@
+{
+  "source_id": "rollcall-house",
+  "url": "https://rollcall.com/2026/12/12/louisiana-republicans-runoff-elections-miguez-firment",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "house-seats", "geography": "Democrats, elected 2026", "period": "2026-11-03", "value": 260, "status": "provisional", "quote": "Democrats will hold 260 seats in new Congress to 175 for GOP"},
+    {"series_id": "house-seats", "geography": "Republicans, elected 2026", "period": "2026-11-03", "value": 175, "status": "provisional", "quote": "Democrats will hold 260 seats in new Congress to 175 for GOP"}
+  ]
+}

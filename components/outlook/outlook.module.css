@@ -1,0 +1,108 @@
+/* The page turns dark once: this is the only part about a year that has not happened. */
+.outlook { --field: var(--ink); --solid: var(--page); --accent: var(--mark-light); --soft: #a9c0b7; color: var(--page); }
+:global(html:not([data-stage="on"])) .outlook { background: var(--ink); }
+
+.outlook h2 { background: var(--mark-light); color: var(--ink); }
+
+.value i { font-style: normal; }
+.change { display: inline-flex; align-items: center; gap: 7px; font: 700 var(--t-label)/1 var(--sans); }
+.change svg { flex: none; }
+
+.value > span { display: grid; gap: 6px; justify-items: center; line-height: 1.1; text-align: center; }
+.value b { font: 800 var(--t-value-main)/1 var(--display); font-stretch: 108%; letter-spacing: -0.02em; }
+.now > span { color: var(--mark-light); }
+/* Under each pair: how far it moves, then what that means. */
+.told { display: grid; gap: 7px; align-content: start; }
+.told .change { font: 800 var(--t-value)/1.1 var(--display); font-stretch: 100%; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.told p { max-width: 17em; color: var(--soft); font: 500 var(--t-note)/1.3 var(--sans); text-wrap: pretty; }
+@media (min-width: 721px) and (max-width: 1199px) and (min-aspect-ratio: 1 / 1) { .told p { font-size: 14px; } }
+@media (min-width: 721px) and (max-width: 1399px) and (min-aspect-ratio: 1 / 1) { .told .change { font-size: 16px; font-stretch: 86%; } }
+
+/* Wide screens have room under and over the coins, and these screens have no other numbers. */
+@media (min-width: 721px) and (min-aspect-ratio: 1 / 1) {
+  .value b { font-size: calc(var(--t-value-main) * 1.12); }
+  /* The longest headline, over the longest list. */
+  :global(html[data-stage="on"]) .two { width: min(40vw, 700px); }
+  :global(html[data-stage="on"]) .two:not(:has(h3)) { width: auto; }
+  /* Its value is wider than its coins, and the taller stack stands right next to it. */
+  .two .ai > span { translate: -24px 0; }
+}
+
+/* The calendar stands beside the legend, where other screens have more numbers. */
+@media (min-width: 721px) and (min-aspect-ratio: 1 / 1) { :global(html[data-stage="on"]) div:has(> .votes) { grid-area: more; margin-bottom: 0; } }
+
+/* A page from next year's calendar: nothing on it but the dates already set. */
+.votes { display: grid; gap: 10px; }
+.votes h4 { margin: 0; font: 900 calc(var(--t-desc) * 1.4)/0.95 var(--display); font-stretch: 70%; letter-spacing: -0.02em; text-transform: uppercase; letter-spacing: 0; }
+.votes ol { display: grid; margin: 0; padding: 0; list-style: none; border-top: 2px solid currentColor; }
+.votes li { display: grid; grid-template-columns: 9em 1fr; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--rule); font: 600 var(--t-label)/1.2 var(--sans); }
+.votes time b { display: inline-block; min-width: 1.5em; color: var(--accent); font: 800 1.2em/1 var(--display); font-stretch: 108%; }
+
+/* Low laptops: the dates run on as lines, or they would reach the words above them. */
+@media (min-width: 721px) and (max-height: 820px) {
+  .votes ol { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-top: 9px; }
+  .votes li { display: block; padding: 0; border: 0; font-weight: 700; line-height: 1.4; }
+  .votes time { font-weight: 500; }
+  .votes time b { min-width: 0; }
+}
+
+/* Phones have half the room under the coins, so the calendar runs on as lines. */
+@media (max-width: 720px), (max-aspect-ratio: 1 / 1) {
+  :global(html[data-stage="on"]) {
+    .two h3 { font-size: calc(var(--t-head) * 0.89); }
+    .value > span { translate: 5px 0; }
+    .now > span { translate: -5px 0; }
+    .value b { font-stretch: 86%; }
+    .three .value b { font-size: 20px; }
+    .three .value span span { font-stretch: 75%; }
+    .three [data-under] { display: none; }
+    .told .change { align-items: baseline; gap: 5px; font-size: 14px; font-stretch: 74%; }
+    .told .change svg { width: 11px; height: 11px; }
+    .votes { gap: 5px; margin-bottom: -14px; }
+    .votes h4 { font-size: 19px; }
+    .votes ol { display: flex; flex-wrap: wrap; gap: 0 14px; padding-top: 5px; }
+    .votes li { display: block; padding: 0; border: 0; line-height: 1.4; }
+    .votes li { font-weight: 700; }
+    .votes time { font-weight: 500; }
+    .votes time b { min-width: 0; }
+  }
+}
+
+.lines { display: none; }
+/* Low laptops have no room under the coins, so the sentences stand at the left, where other screens have more numbers. */
+@media (min-width: 721px) and (min-aspect-ratio: 1 / 1) and (max-height: 760px) {
+  :global(html[data-stage="on"]) {
+    .three .told p, .three [data-under="head"] { display: none; }
+    .three [data-under="foot"] { display: block; grid-area: more; }
+    .lines { display: grid; gap: 9px; max-width: 37vw; font-size: var(--t-note); text-wrap: balance; }
+  }
+}
+.lines { margin: 0; padding: 0; list-style: none; font: 500 13px/1.3 var(--sans); }
+/* Low phones: the coins stand closer together, so each pair keeps its figures and years, and the sentences go in the sheet. */
+@media (max-width: 720px) and (max-height: 780px) {
+  :global(html[data-stage="on"]) {
+    .three .told p { display: none; }
+    .three [data-under="foot"] { display: block; }
+    .lines { display: grid; gap: 4px; font-size: 14px; }
+    .three .value > span { translate: 3px 0; }
+    .three .now > span { translate: -3px 0; }
+    .two .value > span { translate: 8px 0; }
+    .two .now > span { translate: -8px 0; }
+    /* In the sheet, the last dates have to end above the source link. */
+    .votes { margin-bottom: 4px; }
+  }
+}
+
+@media (max-width: 359px) {
+  :global(html[data-stage="on"]) .three .value b { font-size: 16px; }
+}
+
+.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--gap-xl); }
+.pairs section { display: grid; gap: 10px; align-content: start; justify-items: start; }
+.pairs h4 { margin: 0; font: 900 clamp(26px, 2.5vw, 40px)/0.92 var(--display); font-stretch: 70%; letter-spacing: -0.02em; text-transform: uppercase; }
+.pairs p { font: 500 var(--t-note)/1.35 var(--sans); }
+.pairs figure { width: 100%; }
+.pairs figcaption { display: none; }
+/* Three charts share the width here, so each bar gets a line of its own. */
+.pairs li { grid-template-columns: minmax(0, 1fr) auto; }
+.pairs li > :nth-child(2) { grid-row: 2; grid-column: 1 / -1; }

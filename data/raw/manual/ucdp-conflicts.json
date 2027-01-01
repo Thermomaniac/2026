@@ -1,0 +1,8 @@
+{
+  "source_id": "ucdp-conflicts",
+  "url": "https://www.uu.se/en/news/2026/2026-06-09-ucdp-record-number-of-conflicts-between-states",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "conflicts", "geography": "World", "period": "2025", "value": 65, "status": "estimated", "quote": "65 state-based conflicts in 2025, the most since 1946"}
+  ]
+}

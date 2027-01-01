@@ -1,0 +1,8 @@
+/// The wind, compiled to WebAssembly. No host access of any kind.
+Package {
+    name: "vortex"
+    src: "src"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["vortex_*"] }
+}

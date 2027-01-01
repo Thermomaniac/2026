@@ -1,0 +1,16 @@
+{
+  "source_id": "fred-sp500",
+  "url": "https://fred.stlouisfed.org/series/SP500",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "sp500-return", "geography": "United States", "period": "2018", "value": -6.2, "status": "observed", "quote": "Computed from year-end closes, 2018 against 2017"},
+    {"series_id": "sp500-return", "geography": "United States", "period": "2019", "value": 28.9, "status": "observed", "quote": "Computed from year-end closes, 2019 against 2018"},
+    {"series_id": "sp500-return", "geography": "United States", "period": "2020", "value": 16.3, "status": "observed", "quote": "Computed from year-end closes, 2020 against 2019"},
+    {"series_id": "sp500-return", "geography": "United States", "period": "2021", "value": 26.9, "status": "observed", "quote": "Computed from year-end closes, 2021 against 2020"},
+    {"series_id": "sp500-return", "geography": "United States", "period": "2022", "value": -19.4, "status": "observed", "quote": "Computed from year-end closes, 2022 against 2021"},
+    {"series_id": "sp500-return", "geography": "United States", "period": "2023", "value": 24.2, "status": "observed", "quote": "Computed from year-end closes, 2023 against 2022"},
+    {"series_id": "sp500-return", "geography": "United States", "period": "2024", "value": 23.3, "status": "observed", "quote": "Computed from year-end closes, 2024 against 2023"},
+    {"series_id": "sp500-return", "geography": "United States", "period": "2025", "value": 16.4, "status": "observed", "quote": "Computed from year-end closes, 2025 against 2024"},
+    {"series_id": "sp500-return", "geography": "United States", "period": "2026", "value": 7.1, "status": "provisional", "quote": "Computed from year-end closes: 2026 is 7331.44 over 6845.50"}
+  ]
+}

@@ -1,0 +1,23 @@
+/* The coin and its ruler look like the page's sliders: fine ticks, and a round thumb with a ring in it. */
+.box { --coin: 28px; position: relative; min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.box:focus-visible { outline-offset: -4px; }
+/* It lies in the box but takes no room, so the wheel works over the ruler too. */
+.hold { position: sticky; top: 0; z-index: 1; height: 0; }
+.rail { position: absolute; top: 12px; right: calc(4px + env(safe-area-inset-right, 0px)); width: 36px; height: calc(var(--view, 100svh) - 24px - env(safe-area-inset-bottom, 0px)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rail[data-held] { cursor: grabbing; }
+/* Ticks. What has been read turns magenta. */
+.rail::before, .rail::after { content: ""; position: absolute; inset: calc(var(--coin) / 2) 12px; background: repeating-linear-gradient(currentColor 0 1px, transparent 1px 8px); }
+.rail::before { opacity: 0.4; }
+.rail::after { color: var(--accent); background: repeating-linear-gradient(currentColor 0 2px, transparent 2px 8px); clip-path: inset(0 0 calc(100% - var(--y, 0px)) 0); }
+.coin { position: absolute; z-index: 1; top: 0; left: 4px; width: var(--coin); height: var(--coin); transform: translateY(var(--y, 0px)); }
+/* A ring of the panel's colour keeps the ticks off the coin. */
+.coin svg { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--field); fill: none; stroke: var(--page); stroke-width: 1.6; stroke-linecap: round; rotate: var(--roll, 0rad); transition: scale 180ms var(--settle), background-color 160ms ease-out; }
+.rail[data-held] svg { scale: 0.86; background: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .rail:hover:not([data-held]) svg { scale: 1.14; } }
+/* More words wait below. */
+.fade { position: absolute; top: calc(var(--view, 100svh) - 64px); left: 0; right: 40px; height: 64px; background: linear-gradient(transparent, var(--field)); pointer-events: none; transition: opacity 180ms ease-out; }
+.box:is([data-end], [data-short]) .fade { opacity: 0; }
+.box[data-short] .rail { display: none; }
+@media (prefers-reduced-motion: reduce) { .coin svg { rotate: none; } }
+/* Forced colours paint over the coin, so the system's own bar comes back. */
+@media (forced-colors: active) { .box { scrollbar-width: auto; } .box::-webkit-scrollbar { display: block; } .hold { display: none; } }

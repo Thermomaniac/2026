@@ -1,0 +1,8 @@
+{
+  "source_id": "layoffs-fyi-2025",
+  "url": "https://layoffs.fyi/2025-layoffs/",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "tech-layoffs", "geography": "Tech companies worldwide", "period": "2025", "value": 122606, "status": "observed", "quote": "122,606 employees laid off · 279 companies w/ layoffs"}
+  ]
+}

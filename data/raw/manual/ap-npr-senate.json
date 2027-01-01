@@ -1,0 +1,10 @@
+{
+  "source_id": "ap-npr-senate",
+  "url": "https://apps.npr.org/2026-election-results/senate.html",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "senate-seats", "geography": "Democrats, after 2026", "period": "2026-11-03", "value": 54, "status": "provisional", "quote": "Senate: 54 Democrats, 2 Independents, 44 Republicans"},
+    {"series_id": "senate-seats", "geography": "Independents, after 2026", "period": "2026-11-03", "value": 2, "status": "provisional", "quote": "Senate: 54 Democrats, 2 Independents, 44 Republicans"},
+    {"series_id": "senate-seats", "geography": "Republicans, after 2026", "period": "2026-11-03", "value": 44, "status": "provisional", "quote": "Senate: 54 Democrats, 2 Independents, 44 Republicans"}
+  ]
+}

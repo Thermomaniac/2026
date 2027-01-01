@@ -1,0 +1,135 @@
+/// The wind, matching scene/vortex.ts step for step.
+/// A Burgers-Rott vortex: solid turning inside the core, slower air outside,
+/// inflow at the foot and an updraft along the wall.
+namespace vortex
+
+const HEIGHT: f64 = 3.4
+const CIRCULATION: f64 = 0.3
+const SEEDS: u64 = 5
+const ORBIT: u64 = 6
+const GRAIN: u64 = 8
+const DICE: f64 = 2147483647.0
+
+@inline
+fn clamp01(v: f64) -> f64 { std.f64.min(1.0, std.f64.max(0.0, v)) }
+
+/// Funnel radius at a height from 0 (foot) to 1 (cloud).
+@inline
+fn funnel(h: f64) -> f64 {
+    let k = clamp01((h - 0.6) / 0.25)
+    HEIGHT * (0.05 + 0.135 * h + 0.22 * k * k * (3.0 - 2.0 * k))
+}
+
+@inline
+fn bump(v: f64) -> f64 { std.f64.exp(-v * v) }
+
+/// Turning speed of the air at distance r from the axis of a core with radius c.
+@inline
+fn swirl(r: f64, c: f64) -> f64 {
+    CIRCULATION / (r * r) * (1.0 - std.f64.exp(-(r * r) / (c * c)))
+}
+
+/// Every coin's place at one moment. Pure, so the page can scroll time backwards.
+@export("vortex_orbits")
+pub fn vortex_orbits(seeds: [f32], clock: f64, bend_x: f64, bend_z: f64, mut out: [f32]) {
+    let n: u64 = seeds.len() / SEEDS
+    for i in 0..n {
+        let s = i * SEEDS
+        let o = i * ORBIT
+        let s0 = seeds[s].to_f64()
+        let s1 = seeds[s + 1].to_f64()
+        let s2 = seeds[s + 2].to_f64()
+        let s3 = seeds[s + 3].to_f64()
+        let s4 = seeds[s + 4].to_f64()
+        let rest = 0.05 + 0.86 * s0
+        let core = funnel(rest)
+        let h = rest + 0.022 * std.f64.sin(clock * (0.5 + 0.5 * s1) + s2 * std.f64.TAU)
+        let reach = core * (1.2 + 0.75 * s1 * s1) + 0.1 + 0.42 * s1 * (1.0 - rest)
+        let turn = s3 * std.f64.TAU + swirl(reach, core) * clock
+        let r = reach * (1.0 + 0.06 * std.f64.sin(clock * 0.7 + s4 * std.f64.TAU))
+        // The S-curve of the sculpted model, a slow sway, and the lean.
+        let grow = 0.3 + 0.7 * h
+        let k = clamp01((h - 0.45) / 0.3)
+        let cx = HEIGHT * (0.125 * bump((h - 0.365) / 0.135) - 0.04 * bump((h - 0.66) / 0.12) - 0.012 + 0.02 * std.f64.sin(h * 4.6 - clock * 0.31) * grow) + bend_x * h * h
+        let cz = HEIGHT * (0.06 * bump((h - 0.25) / 0.2) - 0.05 * k * k * (3.0 - 2.0 * k) + 0.018 * std.f64.sin(h * 3.7 - clock * 0.23 + 1.9) * grow) + bend_z * h * h
+        let (st, ct) = std.f64.sin_cos(turn)
+        out[o] = (cx + r * ct).to_f32()
+        out[o + 1] = (h * HEIGHT).to_f32()
+        out[o + 2] = (cz + r * st).to_f32()
+        out[o + 3] = (0.9 + 1.5 * s2 + clock * (0.7 + 1.1 * s4)).to_f32()
+        out[o + 4] = (s1 * std.f64.TAU + turn).to_f32()
+        out[o + 5] = (clock * (0.3 + s3) + s0 * std.f64.TAU).to_f32()
+    }
+}
+
+/// The next roll of a grain's own dice. Exact in f64, so both versions roll the same numbers.
+@inline
+fn roll(d: f64) -> f64 {
+    let v = d * 16807.0
+    v - std.f64.floor(v / DICE) * DICE
+}
+
+/// Puts one grain back on the ground, where the inflow will pick it up.
+fn settle(mut state: [f32], mut dice: [u32], i: u64, spread: f64, anywhere: bool) {
+    let o = i * GRAIN
+    let d0 = roll(dice[i].to_f64())
+    let d1 = roll(d0)
+    let d2 = roll(d1)
+    let d3 = roll(d2)
+    let d4 = roll(d3)
+    let far = d1 / DICE
+    let up = d2 / DICE
+    let size = d3 / DICE
+    let h = if anywhere { up * up } else { up * 0.05 }
+    let r = (funnel(h) * (1.1 + 0.9 * far) + 0.7 * far * far * (1.0 - h)) * spread
+    let (sa, ca) = std.f64.sin_cos(d0 / DICE * std.f64.TAU)
+    state[o] = (r * ca).to_f32()
+    state[o + 1] = (h * HEIGHT).to_f32()
+    state[o + 2] = (r * sa).to_f32()
+    state[o + 3] = 0.0
+    state[o + 4] = 0.0
+    state[o + 5] = 0.0
+    state[o + 6] = (0.25 + 0.75 * size * size * size).to_f32()
+    state[o + 7] = (d4 / DICE).to_f32()
+    dice[i] = d4.to_u32()
+}
+
+/// Moves the dust one step.
+@export("vortex_dust")
+pub fn vortex_dust(mut state: [f32], mut dice: [u32], dt: f64, clock: f64, spread: f64) {
+    let n: u64 = dice.len()
+    let per = 1.0 / std.f64.max(dt, 0.001)
+    for i in 0..n {
+        let o = i * GRAIN
+        if state[o + 6] == 0.0 { settle(mut state, mut dice, i, spread, true) }
+        let x = state[o].to_f64()
+        let y = state[o + 1].to_f64()
+        let z = state[o + 2].to_f64()
+        let own = state[o + 7].to_f64()
+        let h = clamp01(y / HEIGHT)
+        let core = funnel(h) * spread
+        let r = std.f64.max(std.f64.sqrt(x * x + z * z), 0.02)
+        let omega = swirl(r / spread, funnel(h)) * (1.1 + 0.5 * own)
+        let wall = core * (1.08 + 0.7 * own)
+        let pull = if h < 0.12 { 0.9 } else { 1.6 }
+        let inflow = (wall - r) * pull
+        let near = (r - wall) / (core * 0.8 + 0.05)
+        let rise = (0.12 + 0.75 * std.f64.exp(-near * near)) * (0.5 + 0.8 * own)
+        let gust = 0.14 * std.f64.sin(clock * 2.3 + own * 40.0 + y * 3.0)
+        let (s, c) = std.f64.sin_cos(omega * dt)
+        let grow = 1.0 + (inflow + gust) * dt / r
+        let nx = (x * c - z * s) * grow
+        let nz = (x * s + z * c) * grow
+        let ny = y + (rise + gust * 0.6) * dt
+        if ny > HEIGHT * (0.8 + 0.2 * own) || ny < 0.0 {
+            settle(mut state, mut dice, i, spread, false)
+        } else {
+            state[o] = nx.to_f32()
+            state[o + 1] = ny.to_f32()
+            state[o + 2] = nz.to_f32()
+            state[o + 3] = ((nx - x) * per).to_f32()
+            state[o + 4] = ((ny - y) * per).to_f32()
+            state[o + 5] = ((nz - z) * per).to_f32()
+        }
+    }
+}

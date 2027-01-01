@@ -1,0 +1,17 @@
+{
+  "source_id": "unhcr-refugees",
+  "url": "https://api.unhcr.org/population/v1/population/?yearFrom=2016&yearTo=2025&limit=20",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "refugees", "geography": "World", "period": "2016", "value": 17.18, "status": "estimated", "quote": "API field refugees, 2016, in millions: 17.18"},
+    {"series_id": "refugees", "geography": "World", "period": "2017", "value": 19.94, "status": "estimated", "quote": "API field refugees, 2017, in millions: 19.94"},
+    {"series_id": "refugees", "geography": "World", "period": "2018", "value": 20.36, "status": "estimated", "quote": "API field refugees, 2018, in millions: 20.36"},
+    {"series_id": "refugees", "geography": "World", "period": "2019", "value": 20.41, "status": "estimated", "quote": "API field refugees, 2019, in millions: 20.41"},
+    {"series_id": "refugees", "geography": "World", "period": "2020", "value": 20.66, "status": "estimated", "quote": "API field refugees, 2020, in millions: 20.66"},
+    {"series_id": "refugees", "geography": "World", "period": "2021", "value": 21.33, "status": "estimated", "quote": "API field refugees, 2021, in millions: 21.33"},
+    {"series_id": "refugees", "geography": "World", "period": "2022", "value": 29.43, "status": "estimated", "quote": "API field refugees, 2022, in millions: 29.43"},
+    {"series_id": "refugees", "geography": "World", "period": "2023", "value": 31.64, "status": "estimated", "quote": "API field refugees, 2023, in millions: 31.64"},
+    {"series_id": "refugees", "geography": "World", "period": "2024", "value": 30.96, "status": "estimated", "quote": "API field refugees, 2024, in millions: 30.96"},
+    {"series_id": "refugees", "geography": "World", "period": "2025", "value": 28.46, "status": "estimated", "quote": "API field refugees, 2025, in millions: 28.46"}
+  ]
+}

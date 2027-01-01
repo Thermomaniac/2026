@@ -1,0 +1,9 @@
+{
+  "source_id": "fred-fed-rate",
+  "url": "https://fred.stlouisfed.org/series/DFEDTARU",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "fed-rate", "geography": "United States", "period": "2025-12-31", "value": 3.75, "status": "observed", "quote": "DFEDTARU 2025-12-31: 3.75"},
+    {"series_id": "fed-rate", "geography": "United States", "period": "2026-12-30", "value": 4.25, "status": "provisional", "quote": "DFEDTARU 2026-12-30: 4.25"}
+  ]
+}

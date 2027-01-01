@@ -1,0 +1,114 @@
+/* Phone first: the line, the storm standing on the year, then the way in. */
+.track { position: relative; }
+.cover { position: relative; height: 100svh; min-height: 560px; overflow: clip; }
+.cover > * { position: absolute; }
+.plainTitle { inset: 0; }
+.solid { inset: 0 0 auto; height: 100svh; opacity: min(1, calc((1 - var(--c, 0)) * 7)); pointer-events: none; }
+/* From here on the scene draws the digits, on the same pixels. */
+:global(html[data-cut]) .solid { visibility: hidden; }
+:global(html:not([data-stage="on"])) :is(.solid, .move, .restore) { display: none; }
+
+.year { position: absolute; left: calc(var(--edge) - 0.8vw); bottom: calc(196px + 3svh); color: var(--ink); font: 800 min(63vw, 48svh)/0.74 var(--display); font-stretch: 52%; letter-spacing: -0.02em; white-space: nowrap; pointer-events: none; }
+.year i { display: inline-block; font-style: normal; }
+/* The still page has the light at rest, in the text itself. See scene/shine.ts. */
+.plainTitle .year { --light: var(--tall); margin: -0.1em; padding: 0.1em; background: var(--light) text; color: transparent; }
+@media (forced-colors: active) { .plainTitle .year { background: none; color: CanvasText; } }
+.line { left: var(--edge); right: var(--edge); top: calc(var(--rail) + 5svh); margin: 0; font: 900 clamp(42px, 14.8vw, 110px)/0.86 var(--display); font-stretch: 70%; letter-spacing: -0.02em; text-transform: uppercase; text-wrap: balance; }
+/* When the storm stands behind the headline, the air clears a little there, so the words stay easy to read. */
+.line::before { content: ""; position: absolute; z-index: -1; inset: -0.12em -0.2em; background: var(--page); filter: blur(0.24em); opacity: 0; transition: opacity 500ms ease-out; }
+:global(html[data-under="true"]) .line::before { opacity: 0.9; }
+.line em { color: var(--accent); font-style: normal; }
+
+.storm { left: calc(50vw - min(100vw, 56svh) / 2); top: 7svh; width: min(100vw, 56svh); aspect-ratio: 1; }
+:global(html[data-grab="near"]) .track { cursor: grab; }
+:global(html[data-grab="held"]) :is(.track, .track *) { cursor: grabbing; user-select: none; }
+:global(html[data-grab="held"]) .go { pointer-events: none; }
+.still { width: 100%; height: 100%; object-fit: contain; }
+
+.go { left: var(--edge); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px); display: flex; align-items: center; gap: 10px; }
+.restore { left: var(--edge); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 128px); animation: back 420ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+.restore[hidden] { display: none; }
+/* It stands clear of the taller buttons under it. Wide screens move it, further down. */
+@media (max-width: 1199px) { .restore { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 150px); } }
+@keyframes back { from { opacity: 0; transform: translateY(12px); } }
+
+/* A ring round the waist of the storm. Once the storm has been dragged it has done its work, and only a keyboard brings it back. */
+.move { left: 0; top: 0; pointer-events: none; }
+.grip { position: absolute; left: 0; top: 0; will-change: transform; }
+.grip svg { display: block; overflow: visible; fill: none; stroke: var(--mark); stroke-width: 3.5; transform-origin: 0 0; transition: opacity 700ms ease-out, transform 700ms cubic-bezier(0.2, 0.9, 0.25, 1); animation: ring 600ms ease-out 1500ms backwards; }
+@keyframes ring { from { opacity: 0; transform: scale(0.8); } }
+.grip path { vector-effect: non-scaling-stroke; }
+.grip .gap { stroke: var(--page); stroke-width: 9.5; }
+.grip .back { stroke: url(#ring-back); stroke-width: 3; }
+.grip text { fill: var(--mark); stroke: var(--page); stroke-width: 4.5; stroke-linejoin: round; paint-order: stroke; font: 900 20px/1 var(--display); font-stretch: 75%; letter-spacing: 0.04em; text-transform: uppercase; }
+/* Now and then the arrows reach out along the ring. A hand nearby makes them wait there, and a grip pulls the ring tight. */
+.left, .right { transform-origin: 0 0; transition: transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+.left > g, .right > g { transform-origin: 0 0; animation: reach 5.5s ease-in-out 2.4s 5; }
+.left { --way: 1; }
+.right { --way: -1; }
+@keyframes reach { 0%, 22%, 100% { transform: none; } 9% { transform: rotate(calc(var(--way) * 11deg)); } }
+:global(html:is([data-grab="near"], [data-grab="held"])) :is(.left, .right) { transform: rotate(calc(var(--way) * 11deg)); }
+:global(html:is([data-grab="near"], [data-grab="held"])) :is(.left, .right) > g, .grip:is([data-used], [data-away]) :is(.left, .right) > g { animation: none; }
+:global(html[data-grab="held"]) .grip svg { transform: scale(0.92); transition-duration: 160ms; }
+.grip[data-used] svg { opacity: 0; transform: scale(1.14); }
+.focus { opacity: 0; stroke: var(--ink); transform: scale(1.16); transform-origin: 0 0; }
+.move input:focus-visible ~ .grip svg { opacity: 1; transform: none; transition-duration: 160ms; }
+.move input:focus-visible ~ .grip .focus { opacity: 1; }
+
+.turn { left: var(--edge); right: var(--edge); bottom: max(4px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; font: 500 15px/1.3 var(--sans); text-shadow: 0 0 3px var(--page), 0 0 6px var(--page), 0 0 10px var(--page); }
+.turn input { width: 100%; }
+/* On small screens the sound stands at the end of this row. On large ones it is in the navbar. */
+.ear { right: calc(var(--edge) - 10px); bottom: max(4px, env(safe-area-inset-bottom)); }
+@media (max-width: 720px) { .turn { right: calc(var(--edge) + 40px); } }
+@media (min-width: 721px) { .ear { display: none; } }
+
+:global(html[data-stage="on"]) {
+  .track { height: calc(var(--screens) * 100svh); }
+  .cover { position: sticky; top: 0; }
+  .plainTitle, .still { display: none; }
+  .line, .go, .turn, .ear, .restore, .move { opacity: calc(1 - var(--c, 0) * 2.4); transform: translateY(calc(var(--c, 0) * -60px)); }
+  /* The wind takes the year apart, each digit on its own path. `takeOff` in shred.ts says the same for the pieces. */
+  .year i {
+    --far: calc(var(--c, 0) * (0.55 + var(--i) * 0.28));
+    transform: translate(calc(var(--far) * (var(--i) - 0.7) * 74vw), calc(var(--far) * (-58svh - var(--i) * 26svh))) rotate(calc(var(--far) * (28deg + var(--i) * 26deg)));
+    animation: land 900ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards; animation-delay: calc(var(--i) * 70ms);
+    will-change: transform;
+  }
+}
+@keyframes land { from { transform: translateY(70svh) rotate(9deg); } }
+:global(html:not([data-stage="on"])) .turn { display: none; }
+
+@media (min-width: 721px) and (min-aspect-ratio: 1 / 1) {
+  .year { left: calc(var(--edge) - 0.6vw); bottom: 8.5svh; font-size: min(39.5vw, 63svh); font-stretch: 98%; letter-spacing: -0.03em; }
+  .plainTitle .year { --light: var(--wide); }
+  .line::before { right: 3.2em; }
+  .restore { bottom: 16px; }
+  .line { right: auto; width: 9.4em; top: calc(var(--rail) + 6svh); font-size: min(5.5vw, 9.8svh); }
+  .go { bottom: auto; top: calc(var(--rail) + 6svh + min(5.5vw, 9.8svh) * 1.72 + 3svh); }
+  .storm { left: calc(65vw - 46svh); top: 4svh; width: 92svh; }
+  .turn { left: auto; right: var(--edge); bottom: 12px; grid-template-columns: auto 220px; text-align: right; }
+}
+/* The picture is still, so it stays clear of the headline. */
+@media (max-width: 720px), (max-aspect-ratio: 1 / 1) { :global(html:not([data-stage="on"])) .storm { top: 17svh; width: min(100vw, 48svh); left: calc(50vw - min(100vw, 48svh) / 2); } }
+@media (min-width: 721px) and (max-height: 760px) { .year { font-size: min(39.5vw, 52svh); } }
+/* Very short phones keep the storm and the way in. The slider still appears for a keyboard. */
+@media (max-width: 720px) and (max-height: 640px) {
+  .turn:not(:focus-within) { clip-path: inset(50%); pointer-events: none; }
+  .go { bottom: 14px; }
+  .restore { bottom: 78px; }
+  .year { bottom: calc(118px + 3svh); }
+}
+@media (max-width: 720px) and (max-height: 700px) { .line { top: calc(var(--rail) + 22px); font-size: min(12.6vw, 48px); } }
+/*
+ * A sideways phone. It always has the plain page, and one window of it holds all four: the words and the way in at the top
+ * left, the year under them, the storm on the right.
+ */
+@media (max-height: 479px) and (min-aspect-ratio: 1 / 1) {
+  .cover { --h: clamp(32px, 11svh, 46px); min-height: 0; }
+  .line { right: auto; width: 9.4em; top: calc(var(--rail) + 8px); font-size: var(--h); }
+  .go { bottom: auto; top: calc(var(--rail) + var(--h) * 1.72 + 22px); }
+  .year { bottom: max(14px, env(safe-area-inset-bottom)); font-size: min(30vw, 44svh); }
+  :global(html:not([data-stage="on"])) .storm { top: var(--rail); left: auto; right: var(--edge); width: min(46vw, 100svh - var(--rail)); }
+}
+/* Room for a button to bend without touching its neighbour. */
+@media (min-width: 721px) { .go { gap: 16px; } .grip text { font-size: 24px; } .grip svg { stroke-width: 4; } .grip .gap { stroke-width: 10; } }

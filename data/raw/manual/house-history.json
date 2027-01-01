@@ -1,0 +1,9 @@
+{
+  "source_id": "house-history",
+  "url": "https://history.house.gov/Institution/Party-Divisions/Party-Divisions/",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "house-seats", "geography": "Democrats, elected 2024", "period": "2024-11-05", "value": 215, "status": "observed", "quote": "119th Congress (2025-2027), Democrats: 215"},
+    {"series_id": "house-seats", "geography": "Republicans, elected 2024", "period": "2024-11-05", "value": 220, "status": "observed", "quote": "119th Congress (2025-2027), Republicans: 220"}
+  ]
+}

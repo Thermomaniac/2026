@@ -1,0 +1,6 @@
+/* A label and a small square with a plus cut out of it. No box around the two. The colours come from the section. */
+.trigger.trigger.trigger { --tile: 24px; gap: 10px; min-width: 44px; }
+.trigger > [data-go] { width: var(--tile); height: var(--tile); padding: 6px; background: var(--accent); color: var(--field); transition: transform var(--quick); }
+/* The plus already says it opens, so the rule under the words waits for the pointer. */
+.trigger.trigger.trigger::before { content: none; }
+.trigger.trigger.trigger::after { right: calc(var(--tile) + 10px); }

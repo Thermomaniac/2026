@@ -1,0 +1,9 @@
+{
+  "source_id": "fred-us-unemployment",
+  "url": "https://fred.stlouisfed.org/series/UNRATE",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "us-unemployment", "geography": "United States", "period": "2025-11", "value": 4.5, "status": "observed", "quote": "UNRATE 2025-11: 4.5"},
+    {"series_id": "us-unemployment", "geography": "United States", "period": "2026-11", "value": 4.0, "status": "provisional", "quote": "UNRATE 2026-11: 4.0"}
+  ]
+}

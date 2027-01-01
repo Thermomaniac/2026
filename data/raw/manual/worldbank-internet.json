@@ -1,0 +1,17 @@
+{
+  "source_id": "worldbank-internet",
+  "url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "internet-use", "geography": "World", "period": "2016", "value": 43.8, "status": "estimated", "quote": "Individuals using the Internet (% of population), 2016: 43.8"},
+    {"series_id": "internet-use", "geography": "World", "period": "2017", "value": 46.6, "status": "estimated", "quote": "Individuals using the Internet (% of population), 2017: 46.6"},
+    {"series_id": "internet-use", "geography": "World", "period": "2018", "value": 49.7, "status": "estimated", "quote": "Individuals using the Internet (% of population), 2018: 49.7"},
+    {"series_id": "internet-use", "geography": "World", "period": "2019", "value": 53.9, "status": "estimated", "quote": "Individuals using the Internet (% of population), 2019: 53.9"},
+    {"series_id": "internet-use", "geography": "World", "period": "2020", "value": 60.3, "status": "estimated", "quote": "Individuals using the Internet (% of population), 2020: 60.3"},
+    {"series_id": "internet-use", "geography": "World", "period": "2021", "value": 64.0, "status": "estimated", "quote": "Individuals using the Internet (% of population), 2021: 64.0"},
+    {"series_id": "internet-use", "geography": "World", "period": "2022", "value": 67.5, "status": "estimated", "quote": "Individuals using the Internet (% of population), 2022: 67.5"},
+    {"series_id": "internet-use", "geography": "World", "period": "2023", "value": 70.2, "status": "estimated", "quote": "Individuals using the Internet (% of population), 2023: 70.2"},
+    {"series_id": "internet-use", "geography": "World", "period": "2024", "value": 72.3, "status": "estimated", "quote": "Individuals using the Internet (% of population), 2024: 72.3"},
+    {"series_id": "internet-use", "geography": "World", "period": "2025", "value": 74.1, "status": "estimated", "quote": "Individuals using the Internet (% of population), 2025: 74.1"}
+  ]
+}

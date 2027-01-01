@@ -1,0 +1,8 @@
+{
+  "source_id": "layoffs-fyi-2026",
+  "url": "https://layoffs.fyi/2026-layoffs/",
+  "read_at": "2026-12-31",
+  "values": [
+    {"series_id": "tech-layoffs", "geography": "Tech companies worldwide", "period": "2026", "value": 165464, "status": "provisional", "quote": "165,464 employees laid off · 417 companies w/ layoffs"}
+  ]
+}
