@@ -70,8 +70,8 @@ function createStorm(ctx: AudioContext) {
 
   const out = gain(0, ctx.destination), limit = ctx.createDynamicsCompressor();
   limit.threshold.value = -8; limit.ratio.value = 12; limit.attack.value = 0.004; limit.release.value = 0.2; limit.connect(out);
-  // The wind stays well under the breaks, so they are heard over it.
-  const air = gain(0.4, limit), pan = ctx.createStereoPanner(); pan.connect(air);
+  // The wind stays well under the breaks, the coins and the clicks, so they are heard over it.
+  const air = gain(0.26, limit), pan = ctx.createStereoPanner(); pan.connect(air);
   // Small speakers have no lows, so the body carries the storm there and the rumble is only felt on large ones.
   const rumble = gain(0, air), body = gain(0, pan), howl = gain(0, pan), grit = gain(0, pan);
   const low = filter("lowpass", 120, 0.6, rumble), mid = filter("bandpass", 340, 0.55, body), first = filter("bandpass", 520, 11, howl), second = filter("bandpass", 790, 15, howl), high = filter("highpass", 2600, 0.4, grit);

@@ -3,11 +3,11 @@ export type Foley = "clink" | "cascade" | "click" | "tick" | "pencil";
 
 /** `gap` is the least time between two, in milliseconds, and `voices` how many may sound at once. Ambient sounds stay under direct ones. */
 export const FOLEY: Record<Foley, { clips: number; level: number; gap: number; voices: number }> = {
-  clink: { clips: 5, level: 0.34, gap: 70, voices: 4 },
-  cascade: { clips: 3, level: 0.16, gap: 900, voices: 1 },
-  click: { clips: 4, level: 0.26, gap: 50, voices: 2 },
-  tick: { clips: 1, level: 0.07, gap: 60, voices: 1 },
-  pencil: { clips: 3, level: 0.2, gap: 120, voices: 4 },
+  clink: { clips: 5, level: 0.62, gap: 70, voices: 4 },
+  cascade: { clips: 3, level: 0.3, gap: 900, voices: 1 },
+  click: { clips: 4, level: 0.5, gap: 50, voices: 2 },
+  tick: { clips: 1, level: 0.12, gap: 60, voices: 1 },
+  pencil: { clips: 3, level: 0.32, gap: 120, voices: 4 },
 };
 const NAMES = Object.keys(FOLEY) as Foley[];
 /** Quieter than this at the start of a clip is the padding of the file format, not the sound. */

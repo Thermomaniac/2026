@@ -61,10 +61,13 @@ Three pieces on one line, none of them in a box: the year, the chapters, one sol
 
 ## Sound
 
-- The storm can be heard, but only when the reader turns it on. Browsers do not let a page start sound by itself. The choice is remembered, and comes back with the first click or key of the next visit.
-- It is made live in `motion/sound.ts`: no recordings, no downloads, no licences. Wind is filtered noise that follows how strong the storm is, where it stands and how hard it is driven.
-- A break is heard when a piece of the year really lets go. What breaks in one moment adds up, so a slab sounds heavier than a chip.
-- Charts at rest are silent. So are hidden tabs, the card studio and the plain page, which has no storm and no button.
+- The page can be heard, but only when the reader turns it on. Browsers do not let a page start sound by itself. The choice is remembered, and comes back with the first click or key of the next visit.
+- Every sound has something on screen that makes it. The storm is heard only where the tornado stands, never in the wind between two charts.
+- The storm is made live in `motion/sound.ts`, because it has to follow the scroll and the hand. A break is heard when a piece of the year really lets go, and a slab sounds heavier than a chip.
+- Coins, clicks and the pencil are recordings, free of rights: see `assets/foley/README.md`. They are fetched when sound is turned on, not before. Levels and limits are in `motion/foley.ts`.
+- A tap on standing coins rings. A change of chart is one soft cascade, at most every 900ms. Controls click, and tick softly under a real pointer. Each pen stroke in the evidence panel scratches as it is drawn.
+- Wind lies under everything, then cascades, then what the reader touches. One limiter holds it all.
+- Charts at rest are silent. So are hidden tabs and the plain page, which has no button. In the card studio only the controls are heard.
 - The button is in the navbar. On small screens it stands on the cover and in the menu.
 
 ## Movement
